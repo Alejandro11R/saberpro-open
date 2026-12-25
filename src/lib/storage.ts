@@ -6,6 +6,8 @@ export function createDefaultProgress(): UserProgress {
   return {
     version: 1,
     theme: 'light',
+    careerId: 'solo-genericas',
+    customSpecifics: [],
     questions: {},
     flashcardsMastered: [],
     examHistory: [],
@@ -31,7 +33,14 @@ export function loadProgress(): UserProgress {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return createDefaultProgress();
     const parsed: unknown = JSON.parse(raw);
-    if (isValidUserProgress(parsed)) return parsed;
+    if (isValidUserProgress(parsed)) {
+      return {
+        ...createDefaultProgress(),
+        ...parsed,
+        careerId: parsed.careerId ?? 'solo-genericas',
+        customSpecifics: Array.isArray(parsed.customSpecifics) ? parsed.customSpecifics : [],
+      };
+    }
     return createDefaultProgress();
   } catch {
     return createDefaultProgress();
@@ -57,7 +66,7 @@ export function importProgressJson(raw: string): { ok: true; data: UserProgress 
     if (!isValidUserProgress(parsed)) {
       return {
         ok: false,
-        error: 'El archivo no tiene el formato válido de respaldo de SaberPro Sistemas (v1).',
+        error: 'El archivo no tiene el formato válido de respaldo de SaberPro Open (v1).',
       };
     }
     return { ok: true, data: parsed };

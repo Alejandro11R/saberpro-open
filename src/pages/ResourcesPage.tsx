@@ -29,7 +29,7 @@ export function ResourcesPage() {
 
   const handleExport = () => {
     const date = new Date().toISOString().slice(0, 10);
-    downloadTextFile(`saberpro-sistemas-progreso-${date}.json`, getExportJson());
+    downloadTextFile(`saberpro-open-progreso-${date}.json`, getExportJson());
     setMsg({ kind: 'ok', text: 'Archivo JSON de respaldo descargado.' });
   };
 
@@ -79,13 +79,33 @@ export function ResourcesPage() {
       <section className="rounded-2xl border border-[#047857]/25 bg-[#047857]/[0.05] dark:bg-emerald-950/20 p-6 space-y-3">
         <div className="flex items-center gap-2 text-[#047857] dark:text-emerald-300 font-bold">
           <ShieldCheck className="w-5 h-5" />
-          <span>Transparencia legal y derechos de autor</span>
+          <span>Transparencia legal, Licencia MIT y código abierto</span>
         </div>
         <ul className="space-y-1.5 text-sm leading-relaxed text-[#1C1917] dark:text-[#EAE6DF]">
-          <li>• <strong>Contenido 100% original:</strong> Todas las preguntas, lecturas, diagramas, flashcards y guías de esta web fueron creadas originalmente para entrenamiento académico gratuito.</li>
+          <li>• <strong>Contenido 100% original:</strong> Todas las preguntas, lecturas, diagramas, flashcards y guías de SaberPro Open fueron creadas originalmente para entrenamiento académico gratuito.</li>
           <li>• <strong>Sin reproducción de cuadernillos:</strong> Este sitio NO copia, transforma ni redistribuye los PDFs ni logotipos registrados del ICFES. Para practicar con los cuadernillos oficiales, usa los enlaces superiores.</li>
+          <li>• <strong>Open Source (MIT):</strong> Código y contenido abiertos en{' '}
+            <a
+              href="https://github.com/Alejandro11R/saberpro-open"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#1D4ED8] dark:text-[#93C5FD] underline"
+            >
+              github.com/Alejandro11R/saberpro-open
+            </a>
+            {' '}— consulta la{' '}
+            <a
+              href="https://github.com/Alejandro11R/saberpro-open/blob/main/CONTRIBUTING.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#1D4ED8] dark:text-[#93C5FD] underline"
+            >
+              guía de contribución
+            </a>{' '}
+            para sumar preguntas o módulos de tu carrera.
+          </li>
           <li>• <strong>Puntajes orientativos:</strong> La escala 0–300 estimada es una referencia proporcional de práctica; el resultado oficial del ICFES se calcula con modelos psicométricos TRI.</li>
-          <li>• <strong>Privacidad total:</strong> No pedimos registro ni enviamos datos a servidores externos; todo vive en el almacenamiento local (`localStorage`) de tu dispositivo.</li>
+          <li>• <strong>Privacidad total:</strong> No pedimos registro ni enviamos datos a servidores externos; todo vive en el almacenamiento local (<code>localStorage</code>) de tu dispositivo.</li>
         </ul>
       </section>
 

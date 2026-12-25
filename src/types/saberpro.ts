@@ -7,7 +7,31 @@ export type ModuleId =
   | 'diseno-software'
   | 'formulacion-proyectos'
   | 'gestion-proyectos'
-  | 'pensamiento-cientifico';
+  | 'pensamiento-cientifico'
+  | 'gestion-organizaciones'
+  | 'gestion-financiera'
+  | 'comunicacion-juridica'
+  | 'atencion-salud'
+  | 'ensenar-formar-evaluar';
+
+export type CareerId =
+  | 'solo-genericas'
+  | 'ing-sistemas'
+  | 'otras-ingenierias'
+  | 'admin-economia'
+  | 'derecho'
+  | 'salud'
+  | 'educacion'
+  | 'personalizado';
+
+export interface CareerProfile {
+  id: CareerId;
+  name: string;
+  shortName: string;
+  description: string;
+  specificModules: ModuleId[];
+  areaBadge: string;
+}
 
 export type ModuleCategory = 'generica' | 'especifica';
 
@@ -365,6 +389,8 @@ export interface EssayEntry {
 export interface UserProgress {
   version: 1;
   theme: 'light' | 'dark';
+  careerId?: CareerId;
+  customSpecifics?: ModuleId[];
   questions: Record<string, QuestionProgress>;
   flashcardsMastered: string[];
   examHistory: ExamSessionRecord[];

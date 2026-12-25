@@ -1,4 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { CAREER_MAP } from '../data/careers';
 import { ALL_QUESTIONS, getQuestionsByModule } from '../data/questions';
 import {
   calculateGlobalScore,
@@ -19,6 +20,7 @@ import {
   saveProgress,
 } from '../lib/storage';
 import {
+  CareerId,
   EssayEntry,
   ExamSessionRecord,
   ModuleId,
@@ -37,6 +39,11 @@ interface ModuleStats {
 interface ProgressContextValue {
   progress: UserProgress;
   theme: 'light' | 'dark';
+  careerId: CareerId;
+  customSpecifics: ModuleId[];
+  activeSpecificModules: ModuleId[];
+  setCareerProfile: (careerId: CareerId) => void;
+  toggleCustomSpecific: (moduleId: ModuleId) => void;
   toggleTheme: () => void;
   recordAnswer: (questionId: string, selectedKey: OptionKey, isCorrect: boolean) => void;
   toggleFlag: (questionId: string) => void;
@@ -79,6 +86,32 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       ...prev,
       theme: prev.theme === 'dark' ? 'light' : 'dark',
     }));
+  }, []);
+
+  const setCareerProfile = useCallback((careerId: CareerId) => {
+    setProgress((prev) => ({
+      ...prev,
+      careerId,
+    }));
+  }, []);
+
+  const toggleCustomSpecific = useCallback((moduleId: ModuleId) => {
+    setProgress((prev) => {
+      const current = prev.customSpecifics ?? [];
+      if (current.includes(moduleId)) {
+        return {
+          ...prev,
+          careerId: 'personalizado',
+          customSpecifics: current.filter((id) => id !== moduleId),
+        };
+      }
+      if (current.length >= 3) return prev;
+      return {
+        ...prev,
+        careerId: 'personalizado',
+        customSpecifics: [...current, moduleId],
+      };
+    });
   }, []);
 
   const recordAnswer = useCallback((questionId: string, selectedKey: OptionKey, isCorrect: boolean) => {
@@ -266,9 +299,21 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     };
   }, [progress.questions, getModuleStats]);
 
+  const careerId: CareerId = progress.careerId ?? 'solo-genericas';
+  const customSpecifics: ModuleId[] = progress.customSpecifics ?? [];
+  const activeSpecificModules: ModuleId[] = useMemo(() => {
+    if (careerId === 'personalizado') return customSpecifics;
+    return CAREER_MAP[careerId]?.specificModules ?? [];
+  }, [careerId, customSpecifics]);
+
   const value: ProgressContextValue = {
     progress,
     theme: progress.theme,
+    careerId,
+    customSpecifics,
+    activeSpecificModules,
+    setCareerProfile,
+    toggleCustomSpecific,
     toggleTheme,
     recordAnswer,
     toggleFlag,

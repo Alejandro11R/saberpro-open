@@ -1,13 +1,23 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
   BookOpen,
+  Building2,
   Calculator,
+  ChevronDown,
+  ChevronUp,
   ClipboardList,
   Compass,
   Cpu,
+  ExternalLink,
   FlaskConical,
+  Gavel,
+  GitPullRequest,
+  GraduationCap,
+  HeartPulse,
+  Landmark,
   Languages,
   PenLine,
   Scale,
@@ -17,10 +27,12 @@ import {
 } from 'lucide-react';
 import { ScoreBadge } from '../components/ScoreBadge';
 import { useProgress } from '../context/ProgressContext';
+import { CAREER_MAP, CAREER_PROFILES } from '../data/careers';
 import {
   GENERIC_MODULES,
   getAfirmacionShortLabel,
   MODULE_MAP,
+  MODULES_META,
   SPECIFIC_MODULES,
 } from '../data/modulesMeta';
 import { ALL_QUESTIONS } from '../data/questions';
@@ -36,6 +48,11 @@ const ICON_MAP: Record<string, typeof BookOpen> = {
   ClipboardList,
   TrendingUp,
   FlaskConical,
+  Building2,
+  Landmark,
+  Gavel,
+  HeartPulse,
+  GraduationCap,
 };
 
 function ModuleCard({ mod }: { mod: ModuleMeta }) {
@@ -119,6 +136,11 @@ function ModuleCard({ mod }: { mod: ModuleMeta }) {
 
 export function DashboardPage() {
   const {
+    careerId,
+    customSpecifics,
+    activeSpecificModules,
+    setCareerProfile,
+    toggleCustomSpecific,
     globalEstimatedScore,
     totalAnsweredQuestions,
     overallMasteryPercent,
@@ -127,7 +149,12 @@ export function DashboardPage() {
     progress,
   } = useProgress();
 
+  const [showAllSpecifics, setShowAllSpecifics] = useState(activeSpecificModules.length === 0);
+  const activeCareer = CAREER_MAP[careerId] ?? CAREER_MAP['solo-genericas'];
   const weakestMod = weakestSuggestion ? MODULE_MAP[weakestSuggestion.moduleId] : null;
+  const activeSpecificMetas = activeSpecificModules
+    .map((id) => MODULE_MAP[id])
+    .filter((m): m is ModuleMeta => Boolean(m));
 
   return (
     <div className="space-y-8">
@@ -137,19 +164,19 @@ export function DashboardPage() {
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#1D4ED8]/10 text-[#1D4ED8] dark:text-[#93C5FD]">
               <Sparkles className="w-3.5 h-3.5" />
-              Preparación gratuita · Ingeniería de Sistemas (Colombia)
+              Open Source (MIT) · Todas las carreras en Colombia
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-              Domina el Saber Pro sin pagar cursos ni registrarte.
+              Prepara el Saber Pro gratis, sin registro y para tu carrera.
             </h1>
             <p className="text-sm sm:text-base text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
-              Entrena los <strong>5 módulos genéricos</strong> y los{' '}
-              <strong>4 específicos de Ingeniería de Sistemas</strong> con{' '}
+              Entrena los <strong>5 módulos genéricos obligatorios</strong> y explora{' '}
+              <strong>{SPECIFIC_MODULES.length} módulos específicos</strong> por área con{' '}
               <span className="font-mono font-semibold text-[#1C1917] dark:text-[#F5F2EB]">
                 {ALL_QUESTIONS.length}
               </span>{' '}
               preguntas 100% originales, ruta guiada de Inglés A1–B2, 60 flashcards, simulacros
-              cronometrados y taller de ensayo argumentativo.
+              cronometrados y taller de ensayo.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
@@ -157,7 +184,7 @@ export function DashboardPage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold shadow-sm transition-colors"
               >
                 <Compass className="w-4 h-4" />
-                Hacer diagnóstico rápido (25 min)
+                Diagnóstico rápido (25 min)
               </Link>
               <Link
                 to="/simulacro"
@@ -189,7 +216,7 @@ export function DashboardPage() {
 
             <div className="rounded-2xl bg-[#FAF8F5] dark:bg-[#161513] border border-[#E7E2DA] dark:border-[#2E2C29] p-4">
               <div className="flex items-center justify-between text-xs font-medium text-[#57534E] dark:text-[#A8A29E]">
-                <span>Banco dominado</span>
+                <span>Banco dominado ({MODULES_META.length} mód.)</span>
                 <span className="font-mono font-bold text-[#1C1917] dark:text-[#F5F2EB]">
                   {overallMasteryPercent}%
                 </span>
@@ -246,15 +273,95 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* Generic Modules */}
-      <section className="space-y-4">
+      {/* Career selector */}
+      <section className="rounded-3xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold tracking-tight">Competencias Genéricas (5)</h2>
-            <p className="text-sm text-[#57534E] dark:text-[#A8A29E]">
-              Obligatorias para todas las carreras. Definen tu Puntaje Global de 0 a 300 (4h 20m en examen real).
+            <h2 className="text-lg font-bold tracking-tight">Elige tu carrera o área</h2>
+            <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#A8A29E]">
+              Adapta tus módulos específicos recomendados, el diagnóstico rápido y el simulacro real.
             </p>
           </div>
+          <span className="text-xs font-mono font-semibold text-[#1D4ED8] dark:text-[#93C5FD]">
+            Activo: {activeCareer.shortName}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {CAREER_PROFILES.map((c) => {
+            const active = careerId === c.id;
+            return (
+              <button
+                key={c.id}
+                onClick={() => {
+                  setCareerProfile(c.id);
+                  if (c.specificModules.length > 0) setShowAllSpecifics(false);
+                  else setShowAllSpecifics(true);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] shadow-xs'
+                    : 'bg-[#FAF8F5] dark:bg-[#161513] border-[#E7E2DA] dark:border-[#2E2C29] hover:border-[#1D4ED8]/60'
+                }`}
+              >
+                <span>{c.shortName}</span>
+                {c.specificModules.length > 0 && (
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                      active ? 'bg-white/20 text-white' : 'bg-black/5 dark:bg-white/10'
+                    }`}
+                  >
+                    +{c.specificModules.length}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="text-xs text-[#57534E] dark:text-[#A8A29E]">{activeCareer.description}</p>
+
+        {careerId === 'personalizado' && (
+          <div className="pt-2 border-t border-[#E7E2DA] dark:border-[#2E2C29] space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold">Selecciona hasta 3 módulos específicos:</span>
+              <span className="font-mono text-[#1D4ED8] dark:text-[#93C5FD]">
+                {customSpecifics.length}/3 elegidos
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {SPECIFIC_MODULES.map((m) => {
+                const picked = customSpecifics.includes(m.id);
+                const disabled = !picked && customSpecifics.length >= 3;
+                return (
+                  <button
+                    key={m.id}
+                    disabled={disabled}
+                    onClick={() => toggleCustomSpecific(m.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer disabled:opacity-40 transition-colors ${
+                      picked
+                        ? 'bg-[#047857] text-white border-[#047857]'
+                        : 'bg-[#FAF8F5] dark:bg-[#161513] border-[#E7E2DA] dark:border-[#2E2C29]'
+                    }`}
+                  >
+                    {m.shortName}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Generic Modules */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight">
+            Competencias Genéricas (5 — Todas las carreras)
+          </h2>
+          <p className="text-sm text-[#57534E] dark:text-[#A8A29E]">
+            Obligatorias para todos los pregrados. Definen el 100% de tu Puntaje Global de 0 a 300 (4h 20m en examen real).
+          </p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {GENERIC_MODULES.map((m) => (
@@ -263,21 +370,83 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* Specific Modules */}
+      {/* Active Career Specific Modules */}
+      {activeSpecificMetas.length > 0 && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">
+              Específicos recomendados — {activeCareer.shortName} ({activeSpecificMetas.length})
+            </h2>
+            <p className="text-sm text-[#57534E] dark:text-[#A8A29E]">
+              Módulos alineados con tu área de conocimiento (+1h 15m cada uno en el examen real).
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {activeSpecificMetas.map((m) => (
+              <ModuleCard key={m.id} mod={m} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* All Specific Modules explorer */}
       <section className="space-y-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">
-            Módulos Específicos — Ingeniería de Sistemas (4)
-          </h2>
-          <p className="text-sm text-[#57534E] dark:text-[#A8A29E]">
-            Según la combinatoria que inscriba tu universidad, presentarás de 1 a 3 módulos (+1h 15m cada uno).
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">
+              Catálogo de Módulos Específicos ({SPECIFIC_MODULES.length})
+            </h2>
+            <p className="text-sm text-[#57534E] dark:text-[#A8A29E]">
+              Ingeniería, Administración, Economía, Contaduría, Derecho, Salud y Educación.
+            </p>
+          </div>
+          {activeSpecificMetas.length > 0 && (
+            <button
+              onClick={() => setShowAllSpecifics((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] text-xs font-semibold cursor-pointer hover:border-[#1D4ED8]/60"
+            >
+              {showAllSpecifics ? (
+                <>
+                  Ocultar catálogo completo <ChevronUp className="w-4 h-4" />
+                </>
+              ) : (
+                <>
+                  Ver los {SPECIFIC_MODULES.length} módulos <ChevronDown className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          )}
+        </div>
+
+        {(showAllSpecifics || activeSpecificMetas.length === 0) && (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {SPECIFIC_MODULES.map((m) => (
+              <ModuleCard key={m.id} mod={m} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Open Source CTA */}
+      <section className="rounded-3xl border border-[#1D4ED8]/25 bg-[#1D4ED8]/[0.05] dark:bg-[#1D4ED8]/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 font-bold text-[#1D4ED8] dark:text-[#93C5FD]">
+            <GitPullRequest className="w-5 h-5" />
+            <span>¿Falta tu carrera o quieres sumar más preguntas?</span>
+          </div>
+          <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#D6D3D1]">
+            SaberPro Open es código abierto bajo <strong>Licencia MIT</strong>. Cualquier estudiante o docente puede aportar preguntas originales o módulos nuevos mediante Pull Request.
           </p>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {SPECIFIC_MODULES.map((m) => (
-            <ModuleCard key={m.id} mod={m} />
-          ))}
-        </div>
+        <a
+          href="https://github.com/Alejandro11R/saberpro-open/blob/main/CONTRIBUTING.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-semibold shrink-0"
+        >
+          Cómo contribuir
+          <ExternalLink className="w-4 h-4" />
+        </a>
       </section>
     </div>
   );

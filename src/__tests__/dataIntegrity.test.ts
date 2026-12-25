@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { CAREER_PROFILES } from '../data/careers';
 import { ESSAY_PROMPTS, ESSAY_RUBRIC } from '../data/essayPrompts';
+import { ALL_GUIDES_MAP } from '../data/guides';
 import {
   ENGLISH_FLASHCARDS,
   ENGLISH_GRAMMAR_LESSONS,
@@ -9,15 +11,31 @@ import { MODULE_MAP, MODULES_META } from '../data/modulesMeta';
 import { ALL_QUESTIONS, getEnglishQuestionsByPart } from '../data/questions';
 import { EnglishPart } from '../types/saberpro';
 
-describe('Data integrity of SaberPro Sistemas banks', () => {
-  it('defines all 9 Saber Pro modules (5 generic + 4 specific)', () => {
-    expect(MODULES_META).toHaveLength(9);
+describe('Data integrity of SaberPro Open banks', () => {
+  it('defines all 14 Saber Pro modules (5 generic + 9 specific)', () => {
+    expect(MODULES_META).toHaveLength(14);
     expect(MODULES_META.filter((m) => m.category === 'generica')).toHaveLength(5);
-    expect(MODULES_META.filter((m) => m.category === 'especifica')).toHaveLength(4);
+    expect(MODULES_META.filter((m) => m.category === 'especifica')).toHaveLength(9);
   });
 
-  it('contains at least 150 original questions with unique IDs', () => {
-    expect(ALL_QUESTIONS.length).toBeGreaterThanOrEqual(150);
+  it('defines 8 valid career profiles referencing existing modules', () => {
+    expect(CAREER_PROFILES).toHaveLength(8);
+    for (const c of CAREER_PROFILES) {
+      for (const modId of c.specificModules) {
+        expect(MODULE_MAP[modId], `Career ${c.id} references unknown module ${modId}`).toBeDefined();
+      }
+    }
+  });
+
+  it('provides a study guide for every non-English module', () => {
+    for (const mod of MODULES_META) {
+      if (mod.id === 'ingles') continue;
+      expect(ALL_GUIDES_MAP[mod.id], `Missing study guide for ${mod.id}`).toBeDefined();
+    }
+  });
+
+  it('contains at least 230 original questions with unique IDs', () => {
+    expect(ALL_QUESTIONS.length).toBeGreaterThanOrEqual(230);
     const ids = new Set(ALL_QUESTIONS.map((q) => q.id));
     expect(ids.size).toBe(ALL_QUESTIONS.length);
   });

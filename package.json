@@ -1,8 +1,9 @@
 {
-  "name": "saberpro-sistemas",
-  "private": true,
-  "version": "1.0.0",
-  "description": "Plataforma web gratuita de preparación ICFES Saber Pro para Ingeniería de Sistemas",
+  "name": "saberpro-open",
+  "private": false,
+  "version": "2.0.0",
+  "license": "MIT",
+  "description": "Plataforma web gratuita y open source de preparación ICFES Saber Pro para todas las carreras universitarias en Colombia",
   "type": "module",
   "scripts": {
     "dev": "vite",

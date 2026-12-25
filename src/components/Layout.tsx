@@ -37,7 +37,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const handleExport = () => {
     const date = new Date().toISOString().slice(0, 10);
-    downloadTextFile(`saberpro-sistemas-progreso-${date}.json`, getExportJson());
+    downloadTextFile(`saberpro-open-progreso-${date}.json`, getExportJson());
     setBackupMsg({ kind: 'ok', text: 'Respaldo descargado correctamente.' });
   };
 
@@ -62,9 +62,9 @@ export function Layout({ children }: { children: ReactNode }) {
               <GraduationCap className="w-5 h-5" />
             </div>
             <div className="leading-tight">
-              <div className="font-bold text-sm sm:text-base tracking-tight">SaberPro Sistemas</div>
+              <div className="font-bold text-sm sm:text-base tracking-tight">SaberPro Open</div>
               <div className="text-[11px] text-[#57534E] dark:text-[#A8A29E] hidden sm:block">
-                Ing. de Sistemas · Gratis
+                Todas las carreras · MIT
               </div>
             </div>
           </Link>
@@ -180,22 +180,33 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#57534E] dark:text-[#A8A29E]">
           <div className="space-y-1">
             <p className="font-semibold text-[#1C1917] dark:text-[#F5F2EB]">
-              SaberPro Sistemas — Proyecto educativo abierto y gratuito
+              SaberPro Open — Proyecto educativo abierto y gratuito (Licencia MIT)
             </p>
             <p>
               Todo el banco de preguntas y guías es 100% original, alineado con las afirmaciones oficiales de evaluación.
               No afiliado al ICFES ni reproduce sus cuadernillos oficiales.
             </p>
           </div>
-          <a
-            href="https://www.icfes.gov.co/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-medium text-[#1D4ED8] dark:text-[#93C5FD] hover:underline shrink-0"
-          >
-            Portal oficial icfes.gov.co
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <a
+              href="https://github.com/Alejandro11R/saberpro-open"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-[#1D4ED8] dark:text-[#93C5FD] hover:underline"
+            >
+              GitHub / Contribuir
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href="https://www.icfes.gov.co/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-[#1D4ED8] dark:text-[#93C5FD] hover:underline"
+            >
+              icfes.gov.co
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </footer>
 

@@ -4,14 +4,20 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Compass } from 'lucide-reac
 import { QuestionCard } from '../components/QuestionCard';
 import { ScoreBadge } from '../components/ScoreBadge';
 import { useProgress } from '../context/ProgressContext';
+import { CAREER_MAP } from '../data/careers';
 import { MODULE_MAP } from '../data/modulesMeta';
 import { getDiagnosticQuestions } from '../data/questions';
 import { calculateGlobalScore, calculateModuleScore, formatDuration } from '../lib/scoring';
 import { ExamModuleResult, ModuleId, OptionKey } from '../types/saberpro';
 
 export function DiagnosticPage() {
-  const questions = useMemo(() => getDiagnosticQuestions(), []);
-  const { progress, recordAnswer, toggleFlag, saveExamSession } = useProgress();
+  const { careerId, activeSpecificModules, progress, recordAnswer, toggleFlag, saveExamSession } =
+    useProgress();
+  const questions = useMemo(
+    () => getDiagnosticQuestions(activeSpecificModules),
+    [activeSpecificModules]
+  );
+  const activeCareer = CAREER_MAP[careerId] ?? CAREER_MAP['solo-genericas'];
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, OptionKey>>({});
@@ -50,7 +56,7 @@ export function DiagnosticPage() {
       mode: 'diagnostico',
       createdAt: new Date().toISOString(),
       durationSeconds: 25 * 60 - secondsLeft,
-      selectedSpecifics: ['diseno-software', 'gestion-proyectos', 'pensamiento-cientifico'],
+      selectedSpecifics: activeSpecificModules,
       totalCorrect,
       totalQuestions: questions.length,
       globalEstimatedScore: calculateGlobalScore(genericScores),
@@ -92,7 +98,11 @@ export function DiagnosticPage() {
             Test Diagnóstico Inicial
           </h1>
           <p className="text-sm text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
-            Responde <strong>18 preguntas balanceadas</strong> (Lectura Crítica, Razonamiento Cuantitativo, Competencias Ciudadanas, Inglés, Diseño de Software, Gestión de Proyectos y Pensamiento Científico) en <strong>25 minutos</strong> para obtener tu plan de estudio prioritario.
+            Responde <strong>18 preguntas balanceadas</strong> en <strong>25 minutos</strong> adaptadas a tu perfil actual:{' '}
+            <strong>{activeCareer.name}</strong>
+            {activeSpecificModules.length > 0
+              ? ` (incluye preguntas de ${activeSpecificModules.map((id) => MODULE_MAP[id].shortName).join(', ')}).`
+              : ' (enfocado 100% en las 5 competencias genéricas).'}
           </p>
         </div>
         <div className="flex flex-wrap gap-3 pt-2">

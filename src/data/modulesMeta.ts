@@ -364,6 +364,186 @@ export const MODULES_META: ModuleMeta[] = [
       },
     ],
   },
+  {
+    id: 'gestion-organizaciones',
+    name: 'Gestión de Organizaciones',
+    shortName: 'Organizaciones',
+    category: 'especifica',
+    description:
+      'Evalúa la toma de decisiones administrativas, planeación estratégica, gestión del talento humano, procesos, calidad y lectura de indicadores (KPIs).',
+    officialQuestionCount: 40,
+    officialMinutes: 75,
+    editionNote: 'Admin · Negocios · Industrial',
+    accentColor: '#0F766E',
+    icon: 'Building2',
+    afirmaciones: [
+      {
+        id: 'go-estrategia',
+        label: 'Analiza el entorno competitivo y formula estrategias organizacionales coherentes con los recursos y objetivos.',
+        shortLabel: 'Estrategia y entorno',
+        description:
+          'Interpretar análisis DOFA, cinco fuerzas, cadena de valor, ventaja competitiva y alineación estratégica.',
+      },
+      {
+        id: 'go-talento',
+        label: 'Gestiona la estructura organizacional, liderazgo, cultura y talento humano para el cumplimiento de metas.',
+        shortLabel: 'Estructura y talento',
+        description:
+          'Evaluar esquemas organizacionales, motivación, clima laboral, comunicación interna y resolución de conflictos.',
+      },
+      {
+        id: 'go-procesos',
+        label: 'Optimiza procesos, operaciones, cadena de suministro y gestión de calidad mediante indicadores.',
+        shortLabel: 'Procesos y calidad',
+        description:
+          'Analizar cuellos de botella, inventario, ciclo PHVA, mejora continua e indicadores de desempeño operativo (KPIs).',
+      },
+    ],
+  },
+  {
+    id: 'gestion-financiera',
+    name: 'Gestión Financiera y Análisis Económico',
+    shortName: 'Finanzas y Econ.',
+    category: 'especifica',
+    description:
+      'Mide la comprensión de oferta y demanda, políticas macroeconómicas, estados financieros, razones de liquidez/rentabilidad e inversión.',
+    officialQuestionCount: 40,
+    officialMinutes: 75,
+    editionNote: 'Economía · Contaduría · Admin',
+    accentColor: '#15803D',
+    icon: 'Landmark',
+    afirmaciones: [
+      {
+        id: 'gf-economia',
+        label: 'Comprende dinámicas de mercado, elasticidad, oferta y demanda e impactos de variables macroeconómicas.',
+        shortLabel: 'Análisis económico',
+        description:
+          'Interpretar desplazamientos de curvas, inflación, tasa de interés, tipo de cambio y fallos de mercado.',
+      },
+      {
+        id: 'gf-estados',
+        label: 'Interpreta estados financieros y razones contables para diagnosticar la salud de una organización.',
+        shortLabel: 'Estados e indicadores',
+        description:
+          'Calcular y evaluar liquidez corriente, endeudamiento, punto de equilibrio, margen neto y capital de trabajo.',
+      },
+      {
+        id: 'gf-decisiones',
+        label: 'Evalúa alternativas de inversión, riesgo, costo de capital y financiación en el tiempo.',
+        shortLabel: 'Inversión y financiación',
+        description:
+          'Comparar costo de deuda vs. patrimonio, apalancamiento, diversificación de riesgo y estructura de capital.',
+      },
+    ],
+  },
+  {
+    id: 'comunicacion-juridica',
+    name: 'Comunicación Jurídica y Gestión del Conflicto',
+    shortName: 'Jurídica / MASC',
+    category: 'especifica',
+    description:
+      'Evalúa interpretación de normas, solidez de argumentos jurídicos, principios constitucionales, debido proceso y mecanismos alternativos de solución de conflictos.',
+    officialQuestionCount: 40,
+    officialMinutes: 75,
+    editionNote: 'Derecho · Ciencias Políticas',
+    accentColor: '#6D28D9',
+    icon: 'Gavel',
+    afirmaciones: [
+      {
+        id: 'cj-interpretacion',
+        label: 'Interpreta normas jurídicas y construye argumentos consistentes considerando hechos y fuentes del derecho.',
+        shortLabel: 'Argumentación normativa',
+        description:
+          'Distinguir ratio decidendi y obiter dicta, jerarquía normativa, antinomias e interpretación literal/teleológica.',
+      },
+      {
+        id: 'cj-masc',
+        label: 'Identifica y aplica mecanismos alternativos de solución de conflictos (MASC) según la naturaleza del caso.',
+        shortLabel: 'Gestión de conflictos',
+        description:
+          'Diferenciar conciliación, mediación, arbitraje, transacción y amigable composición en disputas civiles o comunitarias.',
+      },
+      {
+        id: 'cj-proceso',
+        label: 'Reconoce garantías constitucionales, debido proceso, legalidad y competencias institucionales.',
+        shortLabel: 'Debido proceso y garantías',
+        description:
+          'Evaluar presunción de inocencia, juez natural, derecho de defensa, non bis in idem y proporcionalidad.',
+      },
+    ],
+  },
+  {
+    id: 'atencion-salud',
+    name: 'Atención en Salud y Promoción/Prevención',
+    shortName: 'Salud y PyP',
+    category: 'especifica',
+    description:
+      'Enfocado en promoción de la salud, niveles de prevención, determinantes sociales, indicadores epidemiológicos y bioética clínica.',
+    officialQuestionCount: 40,
+    officialMinutes: 75,
+    editionNote: 'Medicina · Enfermería · Psicología',
+    accentColor: '#BE123C',
+    icon: 'HeartPulse',
+    afirmaciones: [
+      {
+        id: 'as-pyp',
+        label: 'Distingue y selecciona estrategias de promoción de la salud y prevención primaria, secundaria y terciaria.',
+        shortLabel: 'Promoción y prevención',
+        description:
+          'Aplicar vacunación, estilos de vida saludables, tamizaje temprano y rehabilitación según la historia natural de la enfermedad.',
+      },
+      {
+        id: 'as-epidemiologia',
+        label: 'Interpreta determinantes sociales en salud e indicadores epidemiológicos básicos en poblaciones.',
+        shortLabel: 'Epidemiología y determinantes',
+        description:
+          'Diferenciar incidencia vs. prevalencia, factores de riesgo, inequidad en salud y sensibilidad/especificidad.',
+      },
+      {
+        id: 'as-bioetica',
+        label: 'Aplica principios de bioética clínica, consentimiento informado y seguridad del paciente en la atención.',
+        shortLabel: 'Bioética y atención',
+        description:
+          'Integrar autonomía, beneficencia, no maleficencia, justicia, confidencialidad y trabajo interdisciplinario.',
+      },
+    ],
+  },
+  {
+    id: 'ensenar-formar-evaluar',
+    name: 'Enseñar, Formar y Evaluar',
+    shortName: 'Educación',
+    category: 'especifica',
+    description:
+      'Núcleo común de Licenciaturas y Educación: planeación didáctica (enseñar), inclusión y convivencia (formar) y evaluación formativa (evaluar).',
+    officialQuestionCount: 40,
+    officialMinutes: 75,
+    editionNote: 'Licenciaturas · Pedagogía',
+    accentColor: '#A16207',
+    icon: 'GraduationCap',
+    afirmaciones: [
+      {
+        id: 'ef-ensenar',
+        label: 'Diseña estrategias didácticas y secuencias de aprendizaje coherentes con los objetivos y contextos estudiantiles.',
+        shortLabel: 'Enseñar (didáctica)',
+        description:
+          'Alinear propósitos, metodologías activas, saberes previos, mediaciones TIC y Diseño Universal de Aprendizaje (DUA).',
+      },
+      {
+        id: 'ef-formar',
+        label: 'Promueve la formación integral, la inclusión, el respeto a la diversidad y la convivencia pacífica.',
+        shortLabel: 'Formar (inclusión)',
+        description:
+          'Atender necesidades educativas diversas, resolver conflictos escolares formativamente y asumir el rol ético docente.',
+      },
+      {
+        id: 'ef-evaluar',
+        label: 'Utiliza la evaluación diagnóstica, formativa y sumativa con criterios claros para retroalimentar el aprendizaje.',
+        shortLabel: 'Evaluar (formativa)',
+        description:
+          'Construir rúbricas, fomentar autoevaluación/coevaluación y usar los resultados para reajustar la enseñanza.',
+      },
+    ],
+  },
 ];
 
 export const MODULE_MAP: Record<ModuleId, ModuleMeta> = Object.fromEntries(

@@ -60,10 +60,12 @@ function getDurationSeconds(mode: SimMode, specificCount: number): number {
 }
 
 export function SimulatorPage() {
-  const { progress, recordAnswer, toggleFlag, saveExamSession } = useProgress();
+  const { activeSpecificModules, progress, recordAnswer, toggleFlag, saveExamSession } = useProgress();
   const [phase, setPhase] = useState<'config' | 'running' | 'result'>('config');
   const [mode, setMode] = useState<SimMode>('genericas');
-  const [selectedSpecifics, setSelectedSpecifics] = useState<ModuleId[]>(['diseno-software']);
+  const [selectedSpecifics, setSelectedSpecifics] = useState<ModuleId[]>(() =>
+    activeSpecificModules.length > 0 ? activeSpecificModules.slice(0, 3) : ['diseno-software']
+  );
   const [questions, setQuestions] = useState<Question[]>([]);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, OptionKey>>({});
@@ -172,7 +174,7 @@ export function SimulatorPage() {
             Simulacro Real Saber Pro
           </h1>
           <p className="text-sm text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
-            Sin pistas ni retroalimentación hasta entregar, igual que en la prueba real. Configura tu combinatoria según lo que inscribe tu universidad en Ingeniería de Sistemas.
+            Sin pistas ni retroalimentación hasta entregar, igual que en la prueba real. Configura tu combinatoria según el programa y los módulos específicos que inscribe tu universidad.
           </p>
         </div>
 
@@ -182,7 +184,7 @@ export function SimulatorPage() {
               id: 'express' as const,
               title: 'Simulacro Express',
               time: '45 min',
-              desc: '30 preguntas variadas (genéricas + Diseño de Software) ideal para sesiones cortas entre semana.',
+              desc: '30 preguntas variadas (genéricas + un módulo específico) ideal para sesiones cortas entre semana.',
             },
             {
               id: 'genericas' as const,
@@ -192,9 +194,9 @@ export function SimulatorPage() {
             },
             {
               id: 'completo' as const,
-              title: 'Completo Ing. de Sistemas',
+              title: 'Genéricas + Específicas',
               time: `4h 20m + ${selectedSpecifics.length} × 1h 15m`,
-              desc: 'Suma entre 1 y 3 módulos específicos de tu combinatoria oficial con el tiempo reglamentario adicional.',
+              desc: 'Suma entre 1 y 3 módulos específicos de cualquiera de las áreas disponibles con el tiempo reglamentario adicional.',
             },
           ].map((opt) => (
             <button
@@ -230,7 +232,7 @@ export function SimulatorPage() {
                 {selectedSpecifics.length}/3 seleccionados
               </span>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {SPECIFIC_MODULES.map((m) => {
                 const checked = selectedSpecifics.includes(m.id);
                 const disabled = !checked && selectedSpecifics.length >= 3;
@@ -245,7 +247,7 @@ export function SimulatorPage() {
                         : 'border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5] dark:bg-[#161513]'
                     }`}
                   >
-                    <div className="text-sm font-bold">{m.shortName}</div>
+                    <div className="text-sm font-bold">{m.name}</div>
                     <div className="text-[11px] font-mono text-[#57534E] dark:text-[#A8A29E]">
                       {getQuestionsByModule(m.id).length} preguntas · +1h 15m
                     </div>
