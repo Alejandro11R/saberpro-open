@@ -34,6 +34,10 @@
 - **Simulacro Real:** Express (`45 min`), Solo Genéricas (`4h 20m`) y Genéricas + Específicas (`+1h 15m` por cada módulo seleccionado, de 1 a 3), con puntaje estimado `0–300` y desglose por afirmación.
 - **Taller de Comunicación Escrita:** 8 casos originales, cronómetro de `40 min`, analizador local de palabras/párrafos/conectores, rúbrica interactiva ICFES y exportación a `.md`.
 - **Lectura cómoda y offline:** control de tamaño de letra (**`A` / `A+` / `A++`**), **Modo Enfoque** en prácticas y simulacros, modo claro/oscuro y **PWA instalable con soporte offline** (`manifest.webmanifest` + Service Worker).
+- **Calendario 2027, Checklist y Calculadora (`#/calendario`):** hitos oficiales de las convocatorias **2027-1 (23 de mayo)** y **2027-2 (10 de octubre)** con botón de 1 clic para fijar tu cuenta regresiva, checklist interactivo del examen y **calculadora de Puntaje Global (`0–300`)**.
+- **Reto entre compañeros por enlace (`#/reto`) y Express 5 min:** comparte exactamente las mismas preguntas y tu tiempo en un link (sin servidor) para competir cara a cara por WhatsApp.
+- **Mezcla aleatoria inteligente:** activa `Mezclar` en práctica para cambiar el orden de preguntas y opciones (`A–D`) sin memorizar letras.
+- **Creador Visual de Preguntas (`#/contribuir`):** redacta preguntas originales sin saber programar, previsualízalas en vivo y envíalas por GitHub Issue.
 - **Cola de Errores (repetición espaciada):** toda pregunta fallada vuelve hasta acertarla 2 veces seguidas.
 
 ## Contribuir (¿falta tu carrera?)

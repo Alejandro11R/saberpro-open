@@ -24,8 +24,10 @@ import {
   PenLine,
   Scale,
   Sparkles,
+  Swords,
   Timer,
   TrendingUp,
+  Zap,
 } from 'lucide-react';
 import { ScoreBadge } from '../components/ScoreBadge';
 import { useProgress } from '../context/ProgressContext';
@@ -152,6 +154,8 @@ export function DashboardPage() {
     todayQuestionsCount,
     dailyGoal,
     daysUntilExam,
+    examDate,
+    setExamDate,
     progress,
   } = useProgress();
 
@@ -335,6 +339,97 @@ export function DashboardPage() {
           Ver reporte y exportar (PDF / PNG / CSV)
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
+      </section>
+
+      {/* Anchored 2027 Calendar, Challenge & Builder strip */}
+      <section className="grid md:grid-cols-3 gap-4">
+        <div className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#1D4ED8] dark:text-[#93C5FD]">
+              <Calendar className="w-4 h-4" />
+              <span>Calendario Saber Pro 2027</span>
+            </div>
+            <p className="text-xs text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
+              Preinscripción 2027-1 abierta hasta el <strong>12 feb</strong>. Fija tu fecha en 1 clic:
+            </p>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              <button
+                onClick={() => setExamDate('2027-05-23')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border cursor-pointer transition-colors ${
+                  examDate === '2027-05-23'
+                    ? 'bg-[#047857] text-white border-[#047857]'
+                    : 'bg-[#FAF8F5] dark:bg-[#161513] border-[#E7E2DA] dark:border-[#2E2C29] hover:border-[#1D4ED8]'
+                }`}
+              >
+                {examDate === '2027-05-23' ? '✓ 23 may 2027' : 'Fijar 23 may'}
+              </button>
+              <button
+                onClick={() => setExamDate('2027-10-10')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border cursor-pointer transition-colors ${
+                  examDate === '2027-10-10'
+                    ? 'bg-[#047857] text-white border-[#047857]'
+                    : 'bg-[#FAF8F5] dark:bg-[#161513] border-[#E7E2DA] dark:border-[#2E2C29] hover:border-[#1D4ED8]'
+                }`}
+              >
+                {examDate === '2027-10-10' ? '✓ 10 oct 2027' : 'Fijar 10 oct'}
+              </button>
+            </div>
+          </div>
+          <Link
+            to="/calendario"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] dark:text-[#93C5FD] hover:underline"
+          >
+            Calendario, checklist y calculadora
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#6D28D9] dark:text-violet-300">
+              <Swords className="w-4 h-4" />
+              <span>Reto grupal y Express 5 min</span>
+            </div>
+            <p className="text-xs text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
+              Compite con tus compañeros por enlace sin cuentas o haz un repaso rápido con opciones mezcladas.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/reto"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs font-semibold"
+            >
+              <Swords className="w-3.5 h-3.5" />
+              Reto por enlace
+            </Link>
+            <Link
+              to="/practica/express?shuffle=1&limit=5"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5] dark:bg-[#161513] hover:border-[#1D4ED8] text-xs font-semibold"
+            >
+              <Zap className="w-3.5 h-3.5 text-[#B45309]" />
+              Express 5 min
+            </Link>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 flex flex-col justify-between gap-3">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#047857] dark:text-emerald-300">
+              <GitPullRequest className="w-4 h-4" />
+              <span>Aporta sin saber programar</span>
+            </div>
+            <p className="text-xs text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
+              Redacta una pregunta original de tu carrera con vista previa en vivo y envíala a la comunidad MIT.
+            </p>
+          </div>
+          <Link
+            to="/contribuir"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#047857] dark:text-emerald-300 hover:underline"
+          >
+            Abrir Creador Visual de Preguntas
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
       </section>
 
       {/* Career selector */}

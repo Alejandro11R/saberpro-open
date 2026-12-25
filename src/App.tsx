@@ -31,6 +31,15 @@ const ResourcesPage = lazy(() =>
 const ProgressReportPage = lazy(() =>
   import('./pages/ProgressReportPage').then((m) => ({ default: m.ProgressReportPage }))
 );
+const CalendarGuidePage = lazy(() =>
+  import('./pages/CalendarGuidePage').then((m) => ({ default: m.CalendarGuidePage }))
+);
+const ChallengePage = lazy(() =>
+  import('./pages/ChallengePage').then((m) => ({ default: m.ChallengePage }))
+);
+const QuestionBuilderPage = lazy(() =>
+  import('./pages/QuestionBuilderPage').then((m) => ({ default: m.QuestionBuilderPage }))
+);
 
 function RouteFallback() {
   return (
@@ -55,6 +64,9 @@ export default function App() {
               <Route path="/simulacro" element={<SimulatorPage />} />
               <Route path="/ensayo" element={<EssayWorkshopPage />} />
               <Route path="/progreso" element={<ProgressReportPage />} />
+              <Route path="/calendario" element={<CalendarGuidePage />} />
+              <Route path="/reto" element={<ChallengePage />} />
+              <Route path="/contribuir" element={<QuestionBuilderPage />} />
               <Route path="/errores" element={<ErrorReviewPage />} />
               <Route path="/recursos" element={<ResourcesPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,17 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Maximize2, Minimize2, RotateCcw, Shuffle } from 'lucide-react';
 import { QuestionCard } from '../components/QuestionCard';
 import { ScoreBadge } from '../components/ScoreBadge';
 import { useProgress } from '../context/ProgressContext';
 import { getAfirmacionShortLabel, MODULE_MAP } from '../data/modulesMeta';
 import {
+  ALL_QUESTIONS,
   getEnglishQuestionsByPart,
   getQuestionsByAfirmacion,
   getQuestionsByModule,
   QUESTION_MAP,
 } from '../data/questions';
 import { calculateModuleScore } from '../lib/scoring';
+import { shuffleArray, shuffleQuestionOptions, stringToSeed } from '../lib/shuffle';
 import { EnglishPart, ModuleId, OptionKey } from '../types/saberpro';
 
 export function PracticeRunnerPage() {
@@ -20,15 +22,30 @@ export function PracticeRunnerPage() {
   const afirmacionFilter = searchParams.get('afirmacion');
   const partFilter = searchParams.get('parte');
   const reviewIdsParam = searchParams.get('ids');
+  const limitParam = Number(searchParams.get('limit') || 0);
+  const initialShuffle = searchParams.get('shuffle') === '1';
 
-  const { progress, recordAnswer, toggleFlag } = useProgress();
+  const { activeSpecificModules, progress, recordAnswer, toggleFlag } = useProgress();
+  const [shuffleEnabled, setShuffleEnabled] = useState(initialShuffle);
+  const [shuffleSeed, setShuffleSeed] = useState(() => Date.now());
 
-  const questions = useMemo(() => {
+  const baseQuestions = useMemo(() => {
     if (reviewIdsParam) {
       return reviewIdsParam
         .split(',')
         .map((id) => QUESTION_MAP[id])
         .filter((q): q is NonNullable<typeof q> => Boolean(q));
+    }
+    if (moduleId === 'express') {
+      const allowed = new Set<string>([
+        'lectura-critica',
+        'razonamiento-cuantitativo',
+        'competencias-ciudadanas',
+        'ingles',
+        ...activeSpecificModules,
+      ]);
+      const pool = ALL_QUESTIONS.filter((q) => allowed.has(q.moduleId));
+      return shuffleArray(pool, shuffleSeed).slice(0, limitParam > 0 ? limitParam : 5);
     }
     if (moduleId === 'ingles' && partFilter) {
       const p = Number(partFilter) as EnglishPart;
@@ -41,7 +58,17 @@ export function PracticeRunnerPage() {
       return getQuestionsByModule(moduleId as ModuleId);
     }
     return [];
-  }, [moduleId, afirmacionFilter, partFilter, reviewIdsParam]);
+  }, [moduleId, afirmacionFilter, partFilter, reviewIdsParam, activeSpecificModules, limitParam, shuffleSeed]);
+
+  const questions = useMemo(() => {
+    if (!shuffleEnabled || moduleId === 'express') {
+      return shuffleEnabled
+        ? baseQuestions.map((q) => shuffleQuestionOptions(q, shuffleSeed + stringToSeed(q.id)))
+        : baseQuestions;
+    }
+    const reordered = shuffleArray(baseQuestions, shuffleSeed);
+    return reordered.map((q) => shuffleQuestionOptions(q, shuffleSeed + stringToSeed(q.id)));
+  }, [baseQuestions, shuffleEnabled, shuffleSeed, moduleId]);
 
   const [index, setIndex] = useState(0);
   const [sessionAnswers, setSessionAnswers] = useState<Record<string, OptionKey>>({});
@@ -52,9 +79,12 @@ export function PracticeRunnerPage() {
     setIndex(0);
     setSessionAnswers({});
     setFinished(false);
-  }, [moduleId, afirmacionFilter, partFilter, reviewIdsParam]);
+  }, [moduleId, afirmacionFilter, partFilter, reviewIdsParam, shuffleSeed, shuffleEnabled]);
 
-  const mod = moduleId ? MODULE_MAP[moduleId as ModuleId] : undefined;
+  const mod =
+    moduleId && moduleId !== 'express' && moduleId !== 'repaso'
+      ? MODULE_MAP[moduleId as ModuleId]
+      : undefined;
   const current = questions[index];
 
   const backHref = reviewIdsParam
@@ -94,6 +124,7 @@ export function PracticeRunnerPage() {
     setIndex(0);
     setSessionAnswers({});
     setFinished(false);
+    if (shuffleEnabled) setShuffleSeed(Date.now());
   };
 
   const correctCount = questions.filter((q) => sessionAnswers[q.id] === q.correctKey).length;
@@ -106,7 +137,7 @@ export function PracticeRunnerPage() {
         <div className="space-y-1">
           <h1 className="text-2xl font-extrabold">Sesión completada</h1>
           <p className="text-sm text-[#57534E] dark:text-[#A8A29E]">
-            {mod?.name ?? 'Repaso de errores'}
+            {moduleId === 'express' ? 'Reto Express' : mod?.name ?? 'Repaso de errores'}
             {afirmacionFilter && mod ? ` · ${getAfirmacionShortLabel(mod.id, afirmacionFilter)}` : ''}
             {partFilter ? ` · Parte ${partFilter}` : ''}
           </p>
@@ -118,7 +149,7 @@ export function PracticeRunnerPage() {
           </div>
           <ScoreBadge score={estScore} isEnglish={moduleId === 'ingles'} />
           <p className="text-xs text-[#57534E] dark:text-[#A8A29E] max-w-md mt-1">
-            Las preguntas que fallaste quedaron guardadas automáticamente en tu cola de <strong>Mis Errores</strong> para reforzarlas hasta acertarlas 2 veces seguidas.
+            Las preguntas que fallaste quedaron guardadas automáticamente en tu cola de <strong>Errores</strong> para reforzarlas hasta acertarlas 2 veces seguidas.
           </p>
         </div>
 
@@ -128,13 +159,13 @@ export function PracticeRunnerPage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] text-sm font-semibold hover:border-[#1D4ED8] cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
-            Reintentar sesión
+            {shuffleEnabled ? 'Nueva mezcla' : 'Reintentar sesión'}
           </button>
           <Link
             to={backHref}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold"
           >
-            Volver al módulo
+            Volver
           </Link>
         </div>
       </div>
@@ -154,16 +185,35 @@ export function PracticeRunnerPage() {
           </Link>
           <div>
             <div className="text-sm font-bold">
-              {reviewIdsParam ? 'Repaso de errores y marcadas' : mod?.name ?? 'Práctica'}
+              {moduleId === 'express'
+                ? 'Reto Express 5 min'
+                : reviewIdsParam
+                  ? 'Repaso de errores y marcadas'
+                  : mod?.name ?? 'Práctica'}
               {partFilter ? ` · Parte ${partFilter}` : ''}
             </div>
             <div className="text-xs text-[#57534E] dark:text-[#A8A29E] font-mono">
-              Pregunta {index + 1} de {questions.length} · Aciertos en esta sesión: {correctCount}
+              Pregunta {index + 1} de {questions.length} · Aciertos: {correctCount}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => {
+              if (!shuffleEnabled) setShuffleSeed(Date.now());
+              setShuffleEnabled((v) => !v);
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+              shuffleEnabled
+                ? 'border-[#1D4ED8] bg-[#1D4ED8]/10 text-[#1D4ED8] dark:text-[#93C5FD]'
+                : 'border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19]'
+            }`}
+            title="Mezclar orden de preguntas y opciones A–D"
+          >
+            <Shuffle className="w-3.5 h-3.5" />
+            <span>{shuffleEnabled ? 'Mezcla ON' : 'Mezclar'}</span>
+          </button>
           <button
             onClick={() => setFocusMode((v) => !v)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] text-xs font-semibold hover:border-[#1D4ED8] cursor-pointer"
@@ -172,7 +222,7 @@ export function PracticeRunnerPage() {
             {focusMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{focusMode ? 'Salir enfoque' : 'Modo enfoque'}</span>
           </button>
-          <div className="w-28 sm:w-44 h-2 rounded-full bg-[#E7E2DA] dark:bg-[#2E2C29] overflow-hidden">
+          <div className="w-24 sm:w-36 h-2 rounded-full bg-[#E7E2DA] dark:bg-[#2E2C29] overflow-hidden">
             <div
               className="h-full bg-[#1D4ED8] transition-all"
               style={{ width: `${((index + 1) / questions.length) * 100}%` }}
