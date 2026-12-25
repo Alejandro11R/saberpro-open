@@ -386,11 +386,23 @@ export interface EssayEntry {
   updatedAt: string;
 }
 
+export type FontScale = 'normal' | 'large' | 'xlarge';
+
+export interface DailyActivityEntry {
+  questions: number;
+  flashcards: number;
+  essays: number;
+}
+
 export interface UserProgress {
   version: 1;
   theme: 'light' | 'dark';
   careerId?: CareerId;
   customSpecifics?: ModuleId[];
+  fontScale?: FontScale;
+  examDate?: string | null;
+  dailyGoal?: number;
+  dailyActivity?: Record<string, DailyActivityEntry>;
   questions: Record<string, QuestionProgress>;
   flashcardsMastered: string[];
   examHistory: ExamSessionRecord[];

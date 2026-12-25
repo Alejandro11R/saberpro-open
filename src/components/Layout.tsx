@@ -2,10 +2,10 @@ import { ReactNode, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import {
   AlertCircle,
+  BarChart3,
   BookOpen,
   Download,
   ExternalLink,
-  GraduationCap,
   Home,
   Languages,
   Menu,
@@ -19,8 +19,22 @@ import {
 import { useProgress } from '../context/ProgressContext';
 import { downloadTextFile } from '../lib/storage';
 
+const FONT_SCALE_LABEL = {
+  normal: 'A',
+  large: 'A+',
+  xlarge: 'A++',
+} as const;
+
 export function Layout({ children }: { children: ReactNode }) {
-  const { theme, toggleTheme, errorQueueIds, getExportJson, importFromJson } = useProgress();
+  const {
+    theme,
+    toggleTheme,
+    fontScale,
+    cycleFontScale,
+    errorQueueIds,
+    getExportJson,
+    importFromJson,
+  } = useProgress();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
   const [backupMsg, setBackupMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -28,10 +42,11 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const navItems = [
     { to: '/', label: 'Inicio', icon: Home, end: true },
-    { to: '/ingles', label: 'Inglés A1–B2', icon: Languages },
+    { to: '/ingles', label: 'Inglés', icon: Languages },
     { to: '/simulacro', label: 'Simulacro', icon: Timer },
-    { to: '/ensayo', label: 'Taller Ensayo', icon: PenLine },
-    { to: '/errores', label: 'Mis Errores', icon: AlertCircle, badge: errorQueueIds.length },
+    { to: '/ensayo', label: 'Ensayo', icon: PenLine },
+    { to: '/progreso', label: 'Progreso', icon: BarChart3 },
+    { to: '/errores', label: 'Errores', icon: AlertCircle, badge: errorQueueIds.length },
     { to: '/recursos', label: 'Recursos', icon: BookOpen },
   ];
 
@@ -55,15 +70,19 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1C1917] dark:bg-[#121110] dark:text-[#F5F2EB] transition-colors">
-      <header className="sticky top-0 z-40 border-b border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5]/95 dark:bg-[#121110]/95 backdrop-blur">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <header className="no-print sticky top-0 z-40 border-b border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5]/95 dark:bg-[#121110]/95 backdrop-blur">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="w-9 h-9 rounded-xl bg-[#1D4ED8] text-white flex items-center justify-center shadow-sm group-hover:bg-[#1E40AF] transition-colors">
-              <GraduationCap className="w-5 h-5" />
-            </div>
+            <img
+              src="./logo.png"
+              alt="Logo SaberPro Open"
+              width={36}
+              height={36}
+              className="w-9 h-9 rounded-xl object-cover shadow-sm ring-1 ring-black/10 dark:ring-white/10"
+            />
             <div className="leading-tight">
               <div className="font-bold text-sm sm:text-base tracking-tight">SaberPro Open</div>
-              <div className="text-[11px] text-[#57534E] dark:text-[#A8A29E] hidden sm:block">
+              <div className="text-[10.5px] text-[#57534E] dark:text-[#A8A29E] hidden sm:block">
                 Todas las carreras · MIT
               </div>
             </div>
@@ -97,21 +116,29 @@ export function Layout({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              onClick={cycleFontScale}
+              className="inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] hover:border-[#1D4ED8]/50 text-xs font-mono font-bold transition-colors cursor-pointer"
+              aria-label="Ajustar tamaño de letra"
+              title={`Tamaño de letra: ${fontScale === 'normal' ? 'Normal' : fontScale === 'large' ? 'Grande' : 'Muy grande'} (clic para cambiar)`}
+            >
+              {FONT_SCALE_LABEL[fontScale]}
+            </button>
             <button
               onClick={() => {
                 setBackupMsg(null);
                 setBackupOpen(true);
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] hover:border-[#1D4ED8]/50 transition-colors cursor-pointer"
-              title="Exportar o importar progreso"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg text-xs font-medium border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] hover:border-[#1D4ED8]/50 transition-colors cursor-pointer"
+              title="Exportar o importar respaldo JSON"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Respaldo</span>
+              <span className="hidden xl:inline">Respaldo</span>
             </button>
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] hover:border-[#1D4ED8]/50 transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] hover:border-[#1D4ED8]/50 transition-colors cursor-pointer"
               aria-label="Cambiar tema claro u oscuro"
               title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             >
@@ -119,7 +146,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </button>
             <button
               onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] cursor-pointer"
+              className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] cursor-pointer"
               aria-label="Abrir menú"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -166,7 +193,7 @@ export function Layout({ children }: { children: ReactNode }) {
               className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#57534E] dark:text-[#A8A29E] cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              Exportar / Importar progreso
+              Exportar / Importar JSON
             </button>
           </nav>
         )}
@@ -176,7 +203,7 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-[#E7E2DA] dark:border-[#2E2C29] mt-12">
+      <footer className="no-print border-t border-[#E7E2DA] dark:border-[#2E2C29] mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#57534E] dark:text-[#A8A29E]">
           <div className="space-y-1">
             <p className="font-semibold text-[#1C1917] dark:text-[#F5F2EB]">
@@ -211,13 +238,20 @@ export function Layout({ children }: { children: ReactNode }) {
       </footer>
 
       {backupOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="no-print fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-6 shadow-xl space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-lg font-bold">Respaldo de progreso</h2>
                 <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mt-1">
-                  Tu avance se guarda localmente en este navegador. Exporta un archivo `.json` para llevarlo a tu celular u otro PC.
+                  Tu avance se guarda localmente en este navegador. Para PDF, PNG, Excel (CSV) o Markdown, ve a{' '}
+                  <Link
+                    to="/progreso"
+                    onClick={() => setBackupOpen(false)}
+                    className="font-semibold text-[#1D4ED8] dark:text-[#93C5FD] underline"
+                  >
+                    Mi Progreso
+                  </Link>.
                 </p>
               </div>
               <button

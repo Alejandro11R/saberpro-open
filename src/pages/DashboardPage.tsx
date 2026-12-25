@@ -6,12 +6,14 @@ import {
   BookOpen,
   Building2,
   Calculator,
+  Calendar,
   ChevronDown,
   ChevronUp,
   ClipboardList,
   Compass,
   Cpu,
   ExternalLink,
+  Flame,
   FlaskConical,
   Gavel,
   GitPullRequest,
@@ -146,6 +148,10 @@ export function DashboardPage() {
     overallMasteryPercent,
     errorQueueIds,
     weakestSuggestion,
+    currentStreak,
+    todayQuestionsCount,
+    dailyGoal,
+    daysUntilExam,
     progress,
   } = useProgress();
 
@@ -271,6 +277,64 @@ export function DashboardPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Compact Streak / Daily Goal / Countdown strip */}
+      <section className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-5 text-sm">
+          <div className="flex items-center gap-2">
+            <span className="w-8 h-8 rounded-lg bg-[#B45309]/12 text-[#B45309] dark:text-amber-400 flex items-center justify-center">
+              <Flame className="w-4 h-4" />
+            </span>
+            <div className="leading-tight">
+              <div className="text-[11px] text-[#57534E] dark:text-[#A8A29E]">Racha actual</div>
+              <div className="font-mono font-bold">{currentStreak} día(s)</div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 min-w-[190px]">
+            <div className="flex-1 space-y-1">
+              <div className="flex justify-between text-[11px] text-[#57534E] dark:text-[#A8A29E]">
+                <span>Meta de hoy</span>
+                <span className="font-mono font-bold text-[#1C1917] dark:text-[#F5F2EB]">
+                  {todayQuestionsCount}/{dailyGoal}
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-[#E7E2DA] dark:bg-[#2E2C29] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#047857] transition-all"
+                  style={{ width: `${Math.min(100, Math.round((todayQuestionsCount / Math.max(1, dailyGoal)) * 100))}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="w-8 h-8 rounded-lg bg-[#1D4ED8]/10 text-[#1D4ED8] dark:text-[#93C5FD] flex items-center justify-center">
+              <Calendar className="w-4 h-4" />
+            </span>
+            <div className="leading-tight">
+              <div className="text-[11px] text-[#57534E] dark:text-[#A8A29E]">Fecha Saber Pro</div>
+              <div className="font-mono font-bold text-xs sm:text-sm">
+                {daysUntilExam === null
+                  ? 'Sin definir'
+                  : daysUntilExam > 0
+                    ? `Faltan ${daysUntilExam} día(s)`
+                    : daysUntilExam === 0
+                      ? '¡Es hoy!'
+                      : 'Fecha pasada'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <Link
+          to="/progreso"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5] dark:bg-[#161513] hover:border-[#1D4ED8] text-xs font-semibold whitespace-nowrap shrink-0"
+        >
+          Ver reporte y exportar (PDF / PNG / CSV)
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </section>
 
       {/* Career selector */}

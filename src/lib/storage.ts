@@ -8,10 +8,32 @@ export function createDefaultProgress(): UserProgress {
     theme: 'light',
     careerId: 'solo-genericas',
     customSpecifics: [],
+    fontScale: 'normal',
+    examDate: null,
+    dailyGoal: 10,
+    dailyActivity: {},
     questions: {},
     flashcardsMastered: [],
     examHistory: [],
     essays: [],
+  };
+}
+
+function hydrateProgress(parsed: UserProgress): UserProgress {
+  return {
+    ...createDefaultProgress(),
+    ...parsed,
+    careerId: parsed.careerId ?? 'solo-genericas',
+    customSpecifics: Array.isArray(parsed.customSpecifics) ? parsed.customSpecifics : [],
+    fontScale:
+      parsed.fontScale === 'large' || parsed.fontScale === 'xlarge' ? parsed.fontScale : 'normal',
+    examDate: typeof parsed.examDate === 'string' ? parsed.examDate : null,
+    dailyGoal:
+      typeof parsed.dailyGoal === 'number' && parsed.dailyGoal > 0 ? parsed.dailyGoal : 10,
+    dailyActivity:
+      parsed.dailyActivity && typeof parsed.dailyActivity === 'object' && !Array.isArray(parsed.dailyActivity)
+        ? parsed.dailyActivity
+        : {},
   };
 }
 
@@ -34,12 +56,7 @@ export function loadProgress(): UserProgress {
     if (!raw) return createDefaultProgress();
     const parsed: unknown = JSON.parse(raw);
     if (isValidUserProgress(parsed)) {
-      return {
-        ...createDefaultProgress(),
-        ...parsed,
-        careerId: parsed.careerId ?? 'solo-genericas',
-        customSpecifics: Array.isArray(parsed.customSpecifics) ? parsed.customSpecifics : [],
-      };
+      return hydrateProgress(parsed);
     }
     return createDefaultProgress();
   } catch {
@@ -69,7 +86,7 @@ export function importProgressJson(raw: string): { ok: true; data: UserProgress 
         error: 'El archivo no tiene el formato válido de respaldo de SaberPro Open (v1).',
       };
     }
-    return { ok: true, data: parsed };
+    return { ok: true, data: hydrateProgress(parsed) };
   } catch {
     return {
       ok: false,

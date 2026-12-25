@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
 import { QuestionCard } from '../components/QuestionCard';
 import { ScoreBadge } from '../components/ScoreBadge';
 import { useProgress } from '../context/ProgressContext';
@@ -46,6 +46,7 @@ export function PracticeRunnerPage() {
   const [index, setIndex] = useState(0);
   const [sessionAnswers, setSessionAnswers] = useState<Record<string, OptionKey>>({});
   const [finished, setFinished] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
 
   useEffect(() => {
     setIndex(0);
@@ -141,7 +142,7 @@ export function PracticeRunnerPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className={focusMode ? 'fixed inset-0 z-50 overflow-y-auto bg-[#FAF8F5] dark:bg-[#121110] p-4 sm:p-6 space-y-5' : 'space-y-5'}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link
@@ -162,11 +163,21 @@ export function PracticeRunnerPage() {
           </div>
         </div>
 
-        <div className="w-full sm:w-56 h-2 rounded-full bg-[#E7E2DA] dark:bg-[#2E2C29] overflow-hidden">
-          <div
-            className="h-full bg-[#1D4ED8] transition-all"
-            style={{ width: `${((index + 1) / questions.length) * 100}%` }}
-          />
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setFocusMode((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] text-xs font-semibold hover:border-[#1D4ED8] cursor-pointer"
+            title="Alternar modo enfoque"
+          >
+            {focusMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{focusMode ? 'Salir enfoque' : 'Modo enfoque'}</span>
+          </button>
+          <div className="w-28 sm:w-44 h-2 rounded-full bg-[#E7E2DA] dark:bg-[#2E2C29] overflow-hidden">
+            <div
+              className="h-full bg-[#1D4ED8] transition-all"
+              style={{ width: `${((index + 1) / questions.length) * 100}%` }}
+            />
+          </div>
         </div>
       </div>
 

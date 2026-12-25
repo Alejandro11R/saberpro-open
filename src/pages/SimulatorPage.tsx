@@ -7,6 +7,8 @@ import {
   Clock,
   Flag,
   History,
+  Maximize2,
+  Minimize2,
   Timer,
 } from 'lucide-react';
 import { QuestionCard } from '../components/QuestionCard';
@@ -74,6 +76,7 @@ export function SimulatorPage() {
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [lastRecord, setLastRecord] = useState<ExamSessionRecord | null>(null);
   const [reviewMode, setReviewMode] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
 
   const toggleSpecific = (id: ModuleId) => {
     setSelectedSpecifics((prev) => {
@@ -447,7 +450,7 @@ export function SimulatorPage() {
   const lowTime = secondsLeft < 300;
 
   return (
-    <div className="space-y-5">
+    <div className={focusMode ? 'fixed inset-0 z-50 overflow-y-auto bg-[#FAF8F5] dark:bg-[#121110] p-4 sm:p-6 space-y-5' : 'space-y-5'}>
       <div className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-sm font-bold">
@@ -457,7 +460,15 @@ export function SimulatorPage() {
             Pregunta {index + 1}/{questions.length} · Respondidas: {answeredCount}
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setFocusMode((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5] dark:bg-[#161513] text-xs font-semibold hover:border-[#1D4ED8] cursor-pointer"
+            title="Alternar modo enfoque"
+          >
+            {focusMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            <span className="hidden sm:inline">{focusMode ? 'Salir' : 'Enfoque'}</span>
+          </button>
           <div
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border font-mono text-sm font-bold ${
               lowTime

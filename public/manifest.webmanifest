@@ -1,0 +1,20 @@
+{
+  "name": "SaberPro Open",
+  "short_name": "SaberPro",
+  "description": "Plataforma open source y gratuita para preparar las pruebas ICFES Saber Pro de todas las carreras en Colombia.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F5",
+  "theme_color": "#1D4ED8",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

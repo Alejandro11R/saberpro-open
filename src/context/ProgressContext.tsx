@@ -2,6 +2,14 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { CAREER_MAP } from '../data/careers';
 import { ALL_QUESTIONS, getQuestionsByModule } from '../data/questions';
 import {
+  bumpDailyActivity,
+  calculateCurrentStreak,
+  DayActivityPoint,
+  getDaysUntilExam,
+  getLast7DaysActivity,
+  getLocalDateKey,
+} from '../lib/activity';
+import {
   calculateGlobalScore,
   calculateModuleScore,
   GENERIC_EXAM_MODULE_IDS,
@@ -23,6 +31,7 @@ import {
   CareerId,
   EssayEntry,
   ExamSessionRecord,
+  FontScale,
   ModuleId,
   OptionKey,
   UserProgress,
@@ -39,6 +48,17 @@ interface ModuleStats {
 interface ProgressContextValue {
   progress: UserProgress;
   theme: 'light' | 'dark';
+  fontScale: FontScale;
+  setFontScale: (scale: FontScale) => void;
+  cycleFontScale: () => void;
+  examDate: string | null;
+  setExamDate: (date: string | null) => void;
+  daysUntilExam: number | null;
+  dailyGoal: number;
+  setDailyGoal: (goal: number) => void;
+  currentStreak: number;
+  todayQuestionsCount: number;
+  last7Days: DayActivityPoint[];
   careerId: CareerId;
   customSpecifics: ModuleId[];
   activeSpecificModules: ModuleId[];
@@ -81,6 +101,32 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     }
   }, [progress.theme]);
 
+  const fontScale: FontScale = progress.fontScale ?? 'normal';
+
+  useEffect(() => {
+    document.documentElement.dataset.fontScale = fontScale;
+  }, [fontScale]);
+
+  const setFontScale = useCallback((scale: FontScale) => {
+    setProgress((prev) => ({ ...prev, fontScale: scale }));
+  }, []);
+
+  const cycleFontScale = useCallback(() => {
+    setProgress((prev) => {
+      const curr = prev.fontScale ?? 'normal';
+      const next: FontScale = curr === 'normal' ? 'large' : curr === 'large' ? 'xlarge' : 'normal';
+      return { ...prev, fontScale: next };
+    });
+  }, []);
+
+  const setExamDate = useCallback((examDate: string | null) => {
+    setProgress((prev) => ({ ...prev, examDate }));
+  }, []);
+
+  const setDailyGoal = useCallback((dailyGoal: number) => {
+    setProgress((prev) => ({ ...prev, dailyGoal: Math.max(1, Math.min(100, dailyGoal)) }));
+  }, []);
+
   const toggleTheme = useCallback(() => {
     setProgress((prev) => ({
       ...prev,
@@ -117,6 +163,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const recordAnswer = useCallback((questionId: string, selectedKey: OptionKey, isCorrect: boolean) => {
     setProgress((prev) => ({
       ...prev,
+      dailyActivity: bumpDailyActivity(prev.dailyActivity, 'questions', 1),
       questions: {
         ...prev.questions,
         [questionId]: recordQuestionAttempt(prev.questions[questionId], selectedKey, isCorrect),
@@ -139,6 +186,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const exists = prev.flashcardsMastered.includes(cardId);
       return {
         ...prev,
+        dailyActivity: exists
+          ? prev.dailyActivity
+          : bumpDailyActivity(prev.dailyActivity, 'flashcards', 1),
         flashcardsMastered: exists
           ? prev.flashcardsMastered.filter((id) => id !== cardId)
           : [...prev.flashcardsMastered, cardId],
@@ -160,7 +210,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         existingIdx >= 0
           ? prev.essays.map((e, i) => (i === existingIdx ? entry : e))
           : [entry, ...prev.essays];
-      return { ...prev, essays: nextEssays };
+      return {
+        ...prev,
+        dailyActivity:
+          existingIdx >= 0
+            ? prev.dailyActivity
+            : bumpDailyActivity(prev.dailyActivity, 'essays', 1),
+        essays: nextEssays,
+      };
     });
   }, []);
 
@@ -306,9 +363,33 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return CAREER_MAP[careerId]?.specificModules ?? [];
   }, [careerId, customSpecifics]);
 
+  const examDate = progress.examDate ?? null;
+  const dailyGoal = progress.dailyGoal ?? 10;
+  const daysUntilExam = useMemo(() => getDaysUntilExam(examDate), [examDate]);
+  const currentStreak = useMemo(
+    () => calculateCurrentStreak(progress.dailyActivity),
+    [progress.dailyActivity]
+  );
+  const last7Days = useMemo(
+    () => getLast7DaysActivity(progress.dailyActivity),
+    [progress.dailyActivity]
+  );
+  const todayQuestionsCount = progress.dailyActivity?.[getLocalDateKey()]?.questions ?? 0;
+
   const value: ProgressContextValue = {
     progress,
     theme: progress.theme,
+    fontScale,
+    setFontScale,
+    cycleFontScale,
+    examDate,
+    setExamDate,
+    daysUntilExam,
+    dailyGoal,
+    setDailyGoal,
+    currentStreak,
+    todayQuestionsCount,
+    last7Days,
     careerId,
     customSpecifics,
     activeSpecificModules,
