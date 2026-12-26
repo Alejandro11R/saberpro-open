@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildSafeAnalyticsPath } from '../components/AnalyticsTracker';
 import { evaluateSafeExpression } from '../lib/safeCalc';
 import { normalizeSearchText, searchConcepts } from '../lib/searchIndex';
 import { cleanTextForSpeech, isSpeechSupported, speakEnglish, stopSpeech } from '../lib/speech';
@@ -65,5 +66,16 @@ describe('v5Features — speech', () => {
     expect(speakEnglish('Hello world')).toBe(false);
     expect(() => stopSpeech()).not.toThrow();
     expect(cleanTextForSpeech('The   [1]  is open.')).toBe('The blank is open.');
+  });
+});
+
+describe('v5Features — analytics path', () => {
+  it('normaliza rutas del HashRouter sin exponer parámetros de consulta', () => {
+    expect(buildSafeAnalyticsPath('/')).toBe('/saberpro-open/');
+    expect(buildSafeAnalyticsPath('/ingles')).toBe('/saberpro-open/ingles');
+    expect(buildSafeAnalyticsPath('/practica/lectura-critica?ids=lc-1,lc-2')).toBe(
+      '/saberpro-open/practica/lectura-critica'
+    );
+    expect(buildSafeAnalyticsPath('reto?c=secreto')).toBe('/saberpro-open/reto');
   });
 });

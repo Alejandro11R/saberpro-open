@@ -105,7 +105,7 @@ export function ResourcesPage() {
             para sumar preguntas o módulos de tu carrera.
           </li>
           <li>• <strong>Puntajes orientativos:</strong> La escala 0–300 estimada es una referencia proporcional de práctica; el resultado oficial del ICFES se calcula con modelos psicométricos TRI.</li>
-          <li>• <strong>Privacidad total:</strong> No pedimos registro ni enviamos datos a servidores externos; todo vive en el almacenamiento local (<code>localStorage</code>) de tu dispositivo.</li>
+          <li>• <strong>Privacidad total:</strong> No pedimos registro ni usamos cookies. Tus respuestas, ensayos y progreso viven únicamente en el almacenamiento local (<code>localStorage</code>) de tu dispositivo; solo registramos conteos anónimos y agregados de visitas por sección (sin datos personales) mediante Umami para mejorar los módulos más usados.</li>
         </ul>
       </section>
 

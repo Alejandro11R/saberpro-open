@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saberpro-open-v3';
+const CACHE_NAME = 'saberpro-open-v5';
 const CORE_ASSETS = ['./', './index.html', './logo.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

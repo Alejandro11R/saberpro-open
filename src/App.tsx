@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AnalyticsTracker } from './components/AnalyticsTracker';
 import { Layout } from './components/Layout';
 import { ProgressProvider } from './context/ProgressContext';
 import { DashboardPage } from './pages/DashboardPage';
@@ -53,6 +54,7 @@ export default function App() {
   return (
     <ProgressProvider>
       <HashRouter>
+        <AnalyticsTracker />
         <Layout>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
