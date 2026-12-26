@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   CheckCircle2,
@@ -11,6 +11,7 @@ import {
   RotateCw,
 } from 'lucide-react';
 import { ScoreBadge } from '../components/ScoreBadge';
+import { SpeakButton } from '../components/SpeakButton';
 import { useProgress } from '../context/ProgressContext';
 import {
   ENGLISH_FLASHCARDS,
@@ -22,12 +23,46 @@ import { getEnglishQuestionsByPart } from '../data/questions';
 import { getEnglishCEFR, getEnglishCEFRDescription } from '../lib/scoring';
 import { EnglishFlashcard } from '../types/saberpro';
 
+type EnglishTab = 'mapa' | 'gramatica' | 'flashcards';
+
 export function EnglishRoutePage() {
   const { progress, getModuleStats, toggleFlashcardMastered } = useProgress();
-  const [tab, setTab] = useState<'mapa' | 'gramatica' | 'flashcards'>('mapa');
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab') as EnglishTab | null;
+  const cardParam = searchParams.get('card');
+  const lessonParam = searchParams.get('lesson');
+
+  const [tab, setTab] = useState<EnglishTab>(() =>
+    tabParam && ['mapa', 'gramatica', 'flashcards'].includes(tabParam) ? tabParam : 'mapa'
+  );
   const [deckFilter, setDeckFilter] = useState<'all' | EnglishFlashcard['deck']>('all');
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+
+  useEffect(() => {
+    if (tabParam && ['mapa', 'gramatica', 'flashcards'].includes(tabParam)) {
+      setTab(tabParam);
+    }
+    if (cardParam) {
+      const idx = ENGLISH_FLASHCARDS.findIndex((c) => c.id === cardParam);
+      if (idx >= 0) {
+        setTab('flashcards');
+        setDeckFilter('all');
+        setCardIndex(idx);
+        setFlipped(false);
+      }
+    }
+    if (lessonParam) {
+      setTab('gramatica');
+      const timer = window.setTimeout(() => {
+        document.getElementById(`lesson-${lessonParam}`)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+  }, [tabParam, cardParam, lessonParam]);
 
   const stats = getModuleStats('ingles');
   const cefr = stats.estimatedScore !== null ? getEnglishCEFR(stats.estimatedScore) : null;
@@ -46,60 +81,64 @@ export function EnglishRoutePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-2 max-w-2xl">
-          <span className="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-[#0369A1]/10 text-[#0369A1] dark:text-sky-300">
-            Ruta especial para retomar · MCER -A1 → B2
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+    <div className="space-y-7">
+      {/* Editorial Masthead */}
+      <section className="grid lg:grid-cols-12 gap-6 pb-7 border-b border-[#DFD9CE] dark:border-[#2B2926] items-start">
+        <div className="lg:col-span-8 space-y-2.5">
+          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0369A1] dark:text-sky-300">
+            Ruta especial para retomar · MCER -A1 → B2 · Audio incluido
+          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
             Inglés Saber Pro: las 7 partes paso a paso
           </h1>
-          <p className="text-sm text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
-            Ideal si ya viste inglés antes y estás retomando. Domina primero las partes rápidas (1, 2 y 3) para asegurar puntos y luego sube hacia lectura inferencial y conectores B1–B2.
+          <p className="text-sm sm:text-[15px] text-[#57534E] dark:text-[#A39E96] leading-relaxed max-w-2xl">
+            Ideal si ya viste inglés antes y estás retomando. Asegura primero los puntos rápidos (partes 1, 2 y 3), escucha la pronunciación real con un clic y sube hacia lectura inferencial y conectores B1–B2.
           </p>
         </div>
 
-        <div className="rounded-2xl bg-[#FAF8F5] dark:bg-[#161513] border border-[#E7E2DA] dark:border-[#2E2C29] p-4 lg:w-80 shrink-0 space-y-2">
+        <aside className="lg:col-span-4 rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">
-              Nivel estimado actual
+            <span className="font-mono text-[10.5px] uppercase tracking-wider text-[#57534E] dark:text-[#A39E96]">
+              Nivel estimado
             </span>
             {stats.estimatedScore !== null && (
               <ScoreBadge score={stats.estimatedScore} isEnglish />
             )}
           </div>
-          <p className="text-xs leading-relaxed text-[#57534E] dark:text-[#A8A29E]">
+          <p className="text-xs leading-relaxed text-[#57534E] dark:text-[#A39E96]">
             {cefr
               ? getEnglishCEFRDescription(cefr)
               : 'Practica cualquiera de las 7 partes para obtener tu nivel MCER estimado.'}
           </p>
-          <div className="pt-1 flex items-center justify-between text-xs font-mono">
+          <div className="pt-2 border-t border-[#ECE7DD] dark:border-[#262421] flex items-center justify-between text-xs font-mono">
             <span>Flashcards: {progress.flashcardsMastered.length}/60</span>
-            <Link to="/practica/ingles" className="text-[#1D4ED8] dark:text-[#93C5FD] font-sans font-semibold hover:underline">
+            <Link
+              to="/practica/ingles"
+              className="text-[#0369A1] dark:text-sky-300 font-sans font-semibold hover:underline"
+            >
               Practicar las 35 →
             </Link>
           </div>
-        </div>
-      </div>
+        </aside>
+      </section>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[#E7E2DA] dark:border-[#2E2C29] pb-2">
+      <div className="flex flex-wrap gap-6 border-b border-[#DFD9CE] dark:border-[#2B2926]">
         {[
           { id: 'mapa', label: 'Mapa de 7 Partes', icon: Map },
           { id: 'gramatica', label: 'Guía de Gramática (6)', icon: BookOpen },
-          { id: 'flashcards', label: 'Flashcards (60)', icon: Layers },
+          { id: 'flashcards', label: 'Flashcards con audio (60)', icon: Layers },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
           return (
             <button
               key={t.id}
-              onClick={() => setTab(t.id as typeof tab)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+              onClick={() => setTab(t.id as EnglishTab)}
+              className={`inline-flex items-center gap-1.5 pb-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#0369A1] text-white'
-                  : 'text-[#57534E] dark:text-[#A8A29E] hover:bg-black/5 dark:hover:bg-white/5'
+                  ? 'border-[#0369A1] text-[#181614] dark:border-sky-400 dark:text-[#F4F1EA]'
+                  : 'border-transparent text-[#57534E] dark:text-[#A39E96] hover:text-[#181614] dark:hover:text-[#F4F1EA]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -118,22 +157,22 @@ export function EnglishRoutePage() {
             const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
 
             return (
-              <div
+              <article
                 key={g.part}
-                className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 flex flex-col justify-between gap-4"
+                className="rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] border-l-[3px] border-l-[#0369A1] bg-white dark:bg-[#191816] p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-[#0369A1]/10 text-[#0369A1] dark:text-sky-300">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                    <span className="font-bold uppercase tracking-wide text-[#0369A1] dark:text-sky-300">
                       Parte {g.part} · {g.cefrRange}
                     </span>
-                    <span className="text-[11px] font-mono text-[#57534E] dark:text-[#A8A29E]">
-                      ~{g.officialCount} ítems en examen real
+                    <span className="text-[#57534E] dark:text-[#A39E96]">
+                      ~{g.officialCount} ítems reales
                     </span>
                   </div>
                   <div>
-                    <h3 className="font-bold text-base">{g.title}</h3>
-                    <p className="text-xs text-[#57534E] dark:text-[#A8A29E] mt-1 leading-relaxed">
+                    <h3 className="font-serif font-semibold text-lg leading-snug">{g.title}</h3>
+                    <p className="text-xs text-[#57534E] dark:text-[#A39E96] mt-1 leading-relaxed">
                       {g.skillTested}
                     </p>
                   </div>
@@ -147,86 +186,95 @@ export function EnglishRoutePage() {
                   </ul>
                 </div>
 
-                <div className="pt-3 border-t border-[#E7E2DA]/70 dark:border-[#2E2C29]/70 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-[#ECE7DD] dark:border-[#262421] flex items-center justify-between gap-3">
                   <div className="flex-1 space-y-1">
-                    <div className="flex justify-between text-[11px] font-mono text-[#57534E] dark:text-[#A8A29E]">
+                    <div className="flex justify-between text-[11px] font-mono text-[#57534E] dark:text-[#A39E96]">
                       <span>{answered}/{qs.length} practicadas</span>
                       <span>{answered > 0 ? `${pct}%` : '—'}</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-[#E7E2DA] dark:bg-[#2E2C29] overflow-hidden">
+                    <div className="h-1 rounded-full bg-[#ECE7DD] dark:bg-[#2B2926] overflow-hidden">
                       <div className="h-full bg-[#0369A1] rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                   <Link
                     to={`/practica/ingles?parte=${g.part}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-semibold shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#181614] dark:bg-[#F4F1EA] text-[#F8F6F1] dark:text-[#11100F] hover:bg-[#0369A1] dark:hover:bg-sky-300 text-xs font-semibold shrink-0 transition-colors"
                   >
                     <PlayCircle className="w-3.5 h-3.5" />
                     Practicar
                   </Link>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
       )}
 
       {tab === 'gramatica' && (
-        <div className="space-y-4">
-          {ENGLISH_GRAMMAR_LESSONS.map((lesson) => (
-            <section
-              key={lesson.id}
-              className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-6 space-y-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-lg font-bold">{lesson.title}</h3>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#0369A1]/10 text-[#0369A1] dark:text-sky-300">
-                  Nivel base {lesson.level}
-                </span>
-              </div>
-              <p className="text-sm text-[#57534E] dark:text-[#A8A29E]">{lesson.summary}</p>
-              <div className="grid md:grid-cols-2 gap-3">
-                {lesson.rules.map((r, i) => (
-                  <div
-                    key={i}
-                    className="rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5] dark:bg-[#161513] p-4 space-y-1.5"
-                  >
-                    <div className="text-xs font-mono font-bold text-[#0369A1] dark:text-sky-300">
-                      {r.pattern}
-                    </div>
-                    <p className="text-xs text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
-                      {r.usage}
-                    </p>
-                    <p className="text-sm font-serif italic pt-1 border-t border-[#E7E2DA]/60 dark:border-[#2E2C29]/60">
-                      “{r.example}”
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <div className="rounded-xl bg-[#BE123C]/8 dark:bg-rose-950/25 border border-[#BE123C]/20 p-3.5 space-y-1">
-                <div className="text-xs font-bold text-[#BE123C] dark:text-rose-300">
-                  Errores típicos a evitar:
+        <div className="space-y-5">
+          {ENGLISH_GRAMMAR_LESSONS.map((lesson) => {
+            const isHighlighted = lessonParam === lesson.id;
+            return (
+              <section
+                key={lesson.id}
+                id={`lesson-${lesson.id}`}
+                className={`scroll-mt-24 rounded-xl border bg-white dark:bg-[#191816] p-6 space-y-4 ${
+                  isHighlighted
+                    ? 'border-[#0369A1] border-l-[3px] border-l-[#0369A1]'
+                    : 'border-[#DFD9CE] dark:border-[#2B2926]'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#ECE7DD] dark:border-[#262421]">
+                  <h3 className="font-serif text-xl font-semibold">{lesson.title}</h3>
+                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold border border-[#0369A1]/25 bg-[#0369A1]/8 text-[#0369A1] dark:text-sky-300">
+                    Nivel {lesson.level}
+                  </span>
                 </div>
-                <ul className="space-y-1 text-xs text-[#881337] dark:text-rose-200">
-                  {lesson.commonMistakes.map((m, mi) => (
-                    <li key={mi}>• {m}</li>
+                <p className="text-sm text-[#57534E] dark:text-[#A39E96]">{lesson.summary}</p>
+                <div className="grid md:grid-cols-2 gap-3">
+                  {lesson.rules.map((r, i) => (
+                    <div
+                      key={i}
+                      className="rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-[#F8F6F1] dark:bg-[#141311] p-4 space-y-1.5"
+                    >
+                      <div className="text-xs font-mono font-bold text-[#0369A1] dark:text-sky-300">
+                        {r.pattern}
+                      </div>
+                      <p className="text-xs text-[#57534E] dark:text-[#A39E96] leading-relaxed">
+                        {r.usage}
+                      </p>
+                      <div className="flex items-start justify-between gap-2 pt-1.5 border-t border-[#DFD9CE]/70 dark:border-[#2B2926]">
+                        <p className="text-sm font-serif italic">“{r.example}”</p>
+                        <SpeakButton compact text={r.example} title="Escuchar ejemplo" />
+                      </div>
+                    </div>
                   ))}
-                </ul>
-              </div>
-            </section>
-          ))}
+                </div>
+                <div className="rounded-lg bg-[#BE123C]/6 dark:bg-rose-950/25 border border-[#BE123C]/20 border-l-[3px] border-l-[#BE123C] p-3.5 space-y-1">
+                  <div className="text-xs font-bold text-[#BE123C] dark:text-rose-300">
+                    Errores típicos a evitar:
+                  </div>
+                  <ul className="space-y-1 text-xs text-[#881337] dark:text-rose-200">
+                    {lesson.commonMistakes.map((m, mi) => (
+                      <li key={mi}>• {m}</li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
 
       {tab === 'flashcards' && activeCard && (
         <div className="max-w-2xl mx-auto space-y-5">
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap justify-center gap-1.5">
             <button
               onClick={() => handleSelectDeck('all')}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold border cursor-pointer transition-colors ${
                 deckFilter === 'all'
-                  ? 'bg-[#0369A1] text-white border-[#0369A1]'
-                  : 'border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19]'
+                  ? 'bg-[#181614] text-[#F8F6F1] border-[#181614] dark:bg-[#F4F1EA] dark:text-[#11100F] dark:border-[#F4F1EA]'
+                  : 'border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816]'
               }`}
             >
               Todas (60)
@@ -235,10 +283,10 @@ export function EnglishRoutePage() {
               <button
                 key={d}
                 onClick={() => handleSelectDeck(d)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold border cursor-pointer transition-colors ${
                   deckFilter === d
-                    ? 'bg-[#0369A1] text-white border-[#0369A1]'
-                    : 'border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19]'
+                    ? 'bg-[#181614] text-[#F8F6F1] border-[#181614] dark:bg-[#F4F1EA] dark:text-[#11100F] dark:border-[#F4F1EA]'
+                    : 'border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816]'
                 }`}
               >
                 {FLASHCARD_DECK_LABELS[d]}
@@ -251,38 +299,55 @@ export function EnglishRoutePage() {
             className="perspective-1000 cursor-pointer select-none"
           >
             <div
-              className={`relative min-h-[260px] w-full transition-transform duration-500 transform-style-3d ${
+              className={`relative min-h-[275px] w-full transition-transform duration-500 transform-style-3d ${
                 flipped ? 'rotate-y-180' : ''
               }`}
             >
               {/* Front */}
-              <div className="backface-hidden absolute inset-0 rounded-3xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-8 flex flex-col items-center justify-center text-center shadow-sm space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#0369A1]/10 text-[#0369A1] dark:text-sky-300">
+              <div className="backface-hidden absolute inset-0 rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-8 flex flex-col items-center justify-center text-center shadow-xs space-y-4">
+                <div className="flex items-center gap-2 font-mono text-[11px] text-[#57534E] dark:text-[#A39E96]">
+                  <span className="uppercase tracking-wider text-[#0369A1] dark:text-sky-300 font-semibold">
                     {FLASHCARD_DECK_LABELS[activeCard.deck]}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-black/5 dark:bg-white/10">
-                    {activeCard.level}
-                  </span>
+                  <span className="opacity-40">·</span>
+                  <span>{activeCard.level}</span>
                 </div>
-                <div className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                <div className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">
                   {activeCard.front}
                 </div>
-                <div className="inline-flex items-center gap-1.5 text-xs text-[#57534E] dark:text-[#A8A29E] pt-2">
+                <div className="flex items-center gap-2">
+                  <SpeakButton
+                    text={activeCard.front}
+                    label="Escuchar"
+                    title="Escuchar pronunciación"
+                  />
+                  <SpeakButton
+                    text={activeCard.front}
+                    rate={0.72}
+                    label="Lento 0.75x"
+                    title="Escuchar pronunciación lenta"
+                  />
+                </div>
+                <div className="inline-flex items-center gap-1.5 text-xs text-[#78716C] dark:text-[#78716C] pt-1">
                   <RotateCw className="w-3.5 h-3.5" />
-                  Toca para ver significado, ejemplo y tip
+                  Toca la ficha para ver significado, ejemplo y tip
                 </div>
               </div>
 
               {/* Back */}
-              <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl border border-[#0369A1]/40 bg-[#F0F9FF] dark:bg-[#16222E] p-8 flex flex-col items-center justify-center text-center shadow-sm space-y-3">
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#0369A1] dark:text-sky-300">
+              <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-xl border border-[#0369A1]/40 bg-[#F0F7FC] dark:bg-[#16202A] p-8 flex flex-col items-center justify-center text-center shadow-xs space-y-3.5">
+                <div className="font-serif text-2xl sm:text-3xl font-semibold text-[#0369A1] dark:text-sky-300">
                   {activeCard.translation}
                 </div>
                 <p className="text-sm sm:text-base font-serif italic max-w-lg">
                   “{activeCard.example}”
                 </p>
-                <div className="rounded-xl bg-white/80 dark:bg-black/25 px-4 py-2 text-xs text-[#57534E] dark:text-[#D6D3D1] max-w-md">
+                <SpeakButton
+                  text={activeCard.example}
+                  label="Escuchar ejemplo"
+                  title="Escuchar oración de ejemplo"
+                />
+                <div className="rounded-lg bg-white/85 dark:bg-black/25 border border-[#DFD9CE]/60 dark:border-white/10 px-4 py-2 text-xs text-[#57534E] dark:text-[#D6D3D1] max-w-md">
                   <strong>Tip:</strong> {activeCard.tip}
                 </div>
               </div>
@@ -295,7 +360,7 @@ export function EnglishRoutePage() {
                 setFlipped(false);
                 setCardIndex((i) => (i - 1 + filteredCards.length) % filteredCards.length);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] text-sm font-semibold cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               Anterior
@@ -303,14 +368,14 @@ export function EnglishRoutePage() {
 
             <button
               onClick={() => toggleFlashcardMastered(activeCard.id)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                 isMastered
                   ? 'bg-[#047857] text-white'
                   : 'border border-[#047857] text-[#047857] dark:text-emerald-300 hover:bg-[#047857]/10'
               }`}
             >
               <CheckCircle2 className="w-4 h-4" />
-              {isMastered ? 'Dominada ✓' : 'Marcar como dominada'}
+              {isMastered ? 'Dominada ✓' : 'Marcar dominada'}
             </button>
 
             <button
@@ -318,14 +383,14 @@ export function EnglishRoutePage() {
                 setFlipped(false);
                 setCardIndex((i) => (i + 1) % filteredCards.length);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] text-sm font-semibold cursor-pointer"
             >
               Siguiente
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
-          <div className="text-center text-xs font-mono text-[#57534E] dark:text-[#A8A29E]">
-            Tarjeta {cardIndex + 1} de {filteredCards.length}
+          <div className="text-center text-xs font-mono text-[#57534E] dark:text-[#A39E96]">
+            Ficha {cardIndex + 1} de {filteredCards.length}
           </div>
         </div>
       )}

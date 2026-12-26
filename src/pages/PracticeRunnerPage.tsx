@@ -1,8 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Maximize2, Minimize2, RotateCcw, Shuffle } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Maximize2,
+  Minimize2,
+  NotebookPen,
+  RotateCcw,
+  Shuffle,
+} from 'lucide-react';
 import { QuestionCard } from '../components/QuestionCard';
 import { ScoreBadge } from '../components/ScoreBadge';
+import { ScratchpadDrawer } from '../components/ScratchpadDrawer';
 import { useProgress } from '../context/ProgressContext';
 import { getAfirmacionShortLabel, MODULE_MAP } from '../data/modulesMeta';
 import {
@@ -74,6 +84,7 @@ export function PracticeRunnerPage() {
   const [sessionAnswers, setSessionAnswers] = useState<Record<string, OptionKey>>({});
   const [finished, setFinished] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
+  const [scratchpadOpen, setScratchpadOpen] = useState(false);
 
   useEffect(() => {
     setIndex(0);
@@ -200,6 +211,18 @@ export function PracticeRunnerPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <button
+            onClick={() => setScratchpadOpen((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+              scratchpadOpen
+                ? 'border-[#181614] bg-[#181614] text-[#F8F6F1] dark:border-[#F4F1EA] dark:bg-[#F4F1EA] dark:text-[#11100F]'
+                : 'border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] hover:border-[#181614]/40'
+            }`}
+            title="Abrir bloc de apuntes y calculadora rápida"
+          >
+            <NotebookPen className="w-3.5 h-3.5" />
+            <span>Apuntes</span>
+          </button>
+          <button
             onClick={() => {
               if (!shuffleEnabled) setShuffleSeed(Date.now());
               setShuffleEnabled((v) => !v);
@@ -253,12 +276,18 @@ export function PracticeRunnerPage() {
 
         <button
           onClick={handleNext}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#181614] dark:bg-[#F4F1EA] text-[#F8F6F1] dark:text-[#11100F] hover:bg-[#1D4ED8] dark:hover:bg-[#93C5FD] text-sm font-semibold cursor-pointer transition-colors"
         >
           {index < questions.length - 1 ? 'Siguiente pregunta' : 'Ver resumen'}
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
+
+      <ScratchpadDrawer
+        open={scratchpadOpen}
+        onClose={() => setScratchpadOpen(false)}
+        moduleName={mod?.name}
+      />
     </div>
   );
 }

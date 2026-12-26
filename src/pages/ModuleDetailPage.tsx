@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BarChart3, BookOpen, PlayCircle } from 'lucide-react';
 import { ScoreBadge } from '../components/ScoreBadge';
 import { StudyGuideView } from '../components/StudyGuideView';
@@ -11,10 +11,21 @@ import { ModuleId } from '../types/saberpro';
 
 export function ModuleDetailPage() {
   const { moduleId } = useParams<{ moduleId: string }>();
+  const [searchParams] = useSearchParams();
+  const sectionParam = searchParams.get('section');
+  const highlightSection =
+    sectionParam !== null && !Number.isNaN(Number(sectionParam)) ? Number(sectionParam) : null;
+
   const mod = moduleId ? MODULE_MAP[moduleId as ModuleId] : undefined;
   const guide = moduleId ? ALL_GUIDES_MAP[moduleId as ModuleId] : undefined;
   const { progress, getModuleStats } = useProgress();
   const [tab, setTab] = useState<'guia' | 'practicar' | 'desempeno'>('guia');
+
+  useEffect(() => {
+    if (highlightSection !== null) {
+      setTab('guia');
+    }
+  }, [highlightSection]);
 
   if (!mod) {
     return (
@@ -42,17 +53,17 @@ export function ModuleDetailPage() {
             Volver a todos los módulos
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{mod.name}</h1>
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">{mod.name}</h1>
             {stats.estimatedScore !== null && (
               <ScoreBadge score={stats.estimatedScore} isEnglish={mod.id === 'ingles'} />
             )}
           </div>
-          <p className="text-sm text-[#57534E] dark:text-[#A8A29E] max-w-3xl">{mod.description}</p>
+          <p className="text-sm text-[#57534E] dark:text-[#A39E96] max-w-3xl">{mod.description}</p>
         </div>
 
         <Link
           to={mod.id === 'comunicacion-escrita' ? '/ensayo' : `/practica/${mod.id}`}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold shrink-0 transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#181614] dark:bg-[#F4F1EA] text-[#F8F6F1] dark:text-[#11100F] hover:bg-[#1D4ED8] dark:hover:bg-[#93C5FD] text-sm font-semibold shrink-0 transition-colors"
         >
           <PlayCircle className="w-4 h-4" />
           {mod.id === 'comunicacion-escrita'
@@ -62,7 +73,7 @@ export function ModuleDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[#E7E2DA] dark:border-[#2E2C29] pb-2">
+      <div className="flex flex-wrap gap-6 border-b border-[#DFD9CE] dark:border-[#2B2926]">
         {[
           { id: 'guia', label: 'Guía de Estudio', icon: BookOpen },
           { id: 'practicar', label: 'Practicar por Afirmación', icon: PlayCircle },
@@ -74,10 +85,10 @@ export function ModuleDetailPage() {
             <button
               key={t.id}
               onClick={() => setTab(t.id as typeof tab)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 pb-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#1D4ED8] text-white'
-                  : 'text-[#57534E] dark:text-[#A8A29E] hover:bg-black/5 dark:hover:bg-white/5'
+                  ? 'border-[#1D4ED8] text-[#181614] dark:border-[#60A5FA] dark:text-[#F4F1EA]'
+                  : 'border-transparent text-[#57534E] dark:text-[#A39E96] hover:text-[#181614] dark:hover:text-[#F4F1EA]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -89,7 +100,7 @@ export function ModuleDetailPage() {
 
       {tab === 'guia' && (
         guide ? (
-          <StudyGuideView guide={guide} />
+          <StudyGuideView guide={guide} highlightSection={highlightSection} />
         ) : (
           <div className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-6 space-y-3">
             <p className="text-sm">

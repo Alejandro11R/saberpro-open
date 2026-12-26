@@ -1,7 +1,14 @@
 import { VisualBlock } from '../types/saberpro';
 import { AlertTriangle, Info, Megaphone, Store } from 'lucide-react';
+import { SpeakButton } from './SpeakButton';
 
-export function VisualBlockRenderer({ visual }: { visual: VisualBlock }) {
+export function VisualBlockRenderer({
+  visual,
+  showEnglishAudio = false,
+}: {
+  visual: VisualBlock;
+  showEnglishAudio?: boolean;
+}) {
   switch (visual.type) {
     case 'table':
       return (
@@ -709,7 +716,16 @@ export function VisualBlockRenderer({ visual }: { visual: VisualBlock }) {
               ? Megaphone
               : Info;
       return (
-        <div className={`max-w-md mx-auto rounded-xl border-4 p-5 text-center shadow-sm ${styleMap[variant]}`}>
+        <div className={`relative max-w-md mx-auto rounded-xl border-4 p-5 text-center shadow-sm ${styleMap[variant]}`}>
+          {showEnglishAudio && (
+            <div className="absolute top-2.5 right-2.5">
+              <SpeakButton
+                compact
+                text={`${visual.heading ? `${visual.heading}. ` : ''}${visual.body}`}
+                title="Escuchar aviso en inglés"
+              />
+            </div>
+          )}
           <Icon className="w-6 h-6 mx-auto mb-2 opacity-80" />
           {visual.heading && (
             <div className="text-lg font-extrabold tracking-wide uppercase">{visual.heading}</div>
@@ -722,9 +738,9 @@ export function VisualBlockRenderer({ visual }: { visual: VisualBlock }) {
 
     case 'dialogue':
       return (
-        <div className="rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#161513] p-4 space-y-3">
+        <div className="rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#161513] p-4 space-y-3">
           {visual.context && (
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#A8A29E]">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#A39E96]">
               {visual.context}
             </div>
           )}
@@ -734,14 +750,23 @@ export function VisualBlockRenderer({ visual }: { visual: VisualBlock }) {
                 key={i}
                 className={`flex flex-col ${line.isBlank ? 'items-end' : 'items-start'}`}
               >
-                <span className="text-[11px] font-semibold text-[#57534E] dark:text-[#A8A29E] mb-1 px-1">
-                  {line.speaker}
-                </span>
+                <div className="flex items-center gap-1.5 mb-1 px-1">
+                  <span className="text-[11px] font-semibold text-[#57534E] dark:text-[#A39E96]">
+                    {line.speaker}
+                  </span>
+                  {showEnglishAudio && !line.isBlank && (
+                    <SpeakButton
+                      compact
+                      text={line.text}
+                      title="Escuchar línea del diálogo"
+                    />
+                  )}
+                </div>
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                     line.isBlank
                       ? 'border-2 border-dashed border-[#1D4ED8]/60 bg-[#1D4ED8]/5 text-[#1D4ED8] dark:text-[#93C5FD] font-medium'
-                      : 'bg-[#FAF8F5] dark:bg-[#252420] border border-[#E7E2DA] dark:border-[#2E2C29]'
+                      : 'bg-[#F8F6F1] dark:bg-[#252420] border border-[#DFD9CE] dark:border-[#2B2926]'
                   }`}
                 >
                   {line.text}

@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useState } from 'react';
+import { lazy, ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import {
   AlertCircle,
@@ -11,6 +11,7 @@ import {
   Menu,
   Moon,
   PenLine,
+  Search,
   Sun,
   Timer,
   Upload,
@@ -18,6 +19,10 @@ import {
 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { downloadTextFile } from '../lib/storage';
+
+const CommandSearchModal = lazy(() =>
+  import('./CommandSearchModal').then((m) => ({ default: m.CommandSearchModal }))
+);
 
 const FONT_SCALE_LABEL = {
   normal: 'A',
@@ -37,8 +42,28 @@ export function Layout({ children }: { children: ReactNode }) {
   } = useProgress();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [backupMsg, setBackupMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+        if (document.querySelector('[data-modal-open="true"]')) return;
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const navItems = [
     { to: '/', label: 'Inicio', icon: Home, end: true },
@@ -69,26 +94,28 @@ export function Layout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#1C1917] dark:bg-[#121110] dark:text-[#F5F2EB] transition-colors">
-      <header className="no-print sticky top-0 z-40 border-b border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5]/95 dark:bg-[#121110]/95 backdrop-blur">
+    <div className="min-h-screen flex flex-col bg-[#F8F6F1] text-[#181614] dark:bg-[#11100F] dark:text-[#F4F1EA] transition-colors">
+      <header className="no-print sticky top-0 z-40 border-b border-[#DFD9CE] dark:border-[#2B2926] bg-[#F8F6F1]/95 dark:bg-[#11100F]/95 backdrop-blur">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <img
               src="./logo.png"
               alt="Logo SaberPro Open"
-              width={36}
-              height={36}
-              className="w-9 h-9 rounded-xl object-cover shadow-sm ring-1 ring-black/10 dark:ring-white/10"
+              width={34}
+              height={34}
+              className="w-8.5 h-8.5 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/10"
             />
             <div className="leading-tight">
-              <div className="font-bold text-sm sm:text-base tracking-tight">SaberPro Open</div>
-              <div className="text-[10.5px] text-[#57534E] dark:text-[#A8A29E] hidden sm:block">
-                Todas las carreras · MIT
+              <div className="font-serif font-bold text-[16px] tracking-tight whitespace-nowrap">
+                SaberPro Open
+              </div>
+              <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#57534E] dark:text-[#A39E96] hidden sm:block whitespace-nowrap">
+                Edición abierta · MIT
               </div>
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-0.5">
+          <nav className="hidden lg:flex items-center h-full gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -97,17 +124,17 @@ export function Layout({ children }: { children: ReactNode }) {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `relative flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    `relative flex items-center gap-1.5 h-full px-2.5 text-[13px] font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                       isActive
-                        ? 'bg-[#1D4ED8]/10 text-[#1D4ED8] dark:bg-[#1D4ED8]/20 dark:text-[#93C5FD]'
-                        : 'text-[#57534E] dark:text-[#A8A29E] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#1C1917] dark:hover:text-[#F5F2EB]'
+                        ? 'border-[#1D4ED8] text-[#181614] dark:border-[#60A5FA] dark:text-[#F4F1EA] font-semibold'
+                        : 'border-transparent text-[#57534E] dark:text-[#A39E96] hover:text-[#181614] dark:hover:text-[#F4F1EA]'
                     }`
                   }
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5 opacity-80" />
                   <span>{item.label}</span>
                   {item.badge !== undefined && item.badge > 0 && (
-                    <span className="ml-0.5 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[11px] font-mono font-semibold rounded-full bg-[#BE123C] text-white">
+                    <span className="ml-0.5 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 text-[10px] font-mono font-bold rounded bg-[#BE123C] text-white">
                       {item.badge}
                     </span>
                   )}
@@ -118,8 +145,23 @@ export function Layout({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="inline-flex items-center justify-center gap-2 min-w-9 h-9 px-2 xl:px-2.5 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] hover:border-[#181614]/40 dark:hover:border-[#F4F1EA]/30 text-xs text-[#57534E] dark:text-[#A39E96] transition-colors cursor-pointer"
+              aria-label="Buscar conceptos, guías y preguntas"
+              title="Buscar conceptos, guías y preguntas (Ctrl+K o /)"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline font-medium text-[#181614] dark:text-[#F4F1EA]">
+                Buscar
+              </span>
+              <kbd className="hidden xl:inline font-mono text-[10px] px-1 py-0.5 rounded bg-[#F8F6F1] dark:bg-[#2B2926] text-[#57534E] dark:text-[#A39E96] border border-[#DFD9CE] dark:border-[#3A3733]">
+                ⌘K
+              </kbd>
+            </button>
+            <button
               onClick={cycleFontScale}
-              className="inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] hover:border-[#1D4ED8]/50 text-xs font-mono font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] hover:border-[#181614]/40 dark:hover:border-[#F4F1EA]/30 text-xs font-mono font-bold transition-colors cursor-pointer"
               aria-label="Ajustar tamaño de letra"
               title={`Tamaño de letra: ${fontScale === 'normal' ? 'Normal' : fontScale === 'large' ? 'Grande' : 'Muy grande'} (clic para cambiar)`}
             >
@@ -130,23 +172,27 @@ export function Layout({ children }: { children: ReactNode }) {
                 setBackupMsg(null);
                 setBackupOpen(true);
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg text-xs font-medium border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] hover:border-[#1D4ED8]/50 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 min-w-9 px-2.5 h-9 rounded-lg text-xs font-medium border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] hover:border-[#181614]/40 dark:hover:border-[#F4F1EA]/30 transition-colors cursor-pointer"
               title="Exportar o importar respaldo JSON"
             >
               <Download className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">Respaldo</span>
+              <span className="hidden 2xl:inline">Respaldo</span>
             </button>
             <button
               onClick={toggleTheme}
-              className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] hover:border-[#1D4ED8]/50 transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] hover:border-[#181614]/40 dark:hover:border-[#F4F1EA]/30 transition-colors cursor-pointer"
               aria-label="Cambiar tema claro u oscuro"
               title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#57534E]" />}
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-[#57534E]" />
+              )}
             </button>
             <button
               onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] cursor-pointer"
+              className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] cursor-pointer"
               aria-label="Abrir menú"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -155,7 +201,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
 
         {mobileOpen && (
-          <nav className="lg:hidden border-t border-[#E7E2DA] dark:border-[#2E2C29] px-4 py-3 space-y-1 bg-[#FAF8F5] dark:bg-[#121110]">
+          <nav className="lg:hidden border-t border-[#DFD9CE] dark:border-[#2B2926] px-4 py-3 space-y-1 bg-[#F8F6F1] dark:bg-[#11100F]">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -167,8 +213,8 @@ export function Layout({ children }: { children: ReactNode }) {
                   className={({ isActive }) =>
                     `flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium ${
                       isActive
-                        ? 'bg-[#1D4ED8]/10 text-[#1D4ED8] dark:bg-[#1D4ED8]/20 dark:text-[#93C5FD]'
-                        : 'text-[#57534E] dark:text-[#A8A29E]'
+                        ? 'bg-[#181614] text-[#F8F6F1] dark:bg-[#F4F1EA] dark:text-[#11100F]'
+                        : 'text-[#57534E] dark:text-[#A39E96]'
                     }`
                   }
                 >
@@ -177,7 +223,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     {item.label}
                   </span>
                   {item.badge !== undefined && item.badge > 0 && (
-                    <span className="px-2 py-0.5 text-xs font-mono font-semibold rounded-full bg-[#BE123C] text-white">
+                    <span className="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-[#BE123C] text-white">
                       {item.badge}
                     </span>
                   )}
@@ -190,7 +236,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 setBackupMsg(null);
                 setBackupOpen(true);
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#57534E] dark:text-[#A8A29E] cursor-pointer"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#57534E] dark:text-[#A39E96] cursor-pointer"
             >
               <Download className="w-4 h-4" />
               Exportar / Importar JSON
@@ -199,14 +245,14 @@ export function Layout({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
         {children}
       </main>
 
-      <footer className="no-print border-t border-[#E7E2DA] dark:border-[#2E2C29] mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#57534E] dark:text-[#A8A29E]">
+      <footer className="no-print border-t border-[#DFD9CE] dark:border-[#2B2926] mt-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#57534E] dark:text-[#A39E96]">
           <div className="space-y-1">
-            <p className="font-semibold text-[#1C1917] dark:text-[#F5F2EB]">
+            <p className="font-semibold text-[#181614] dark:text-[#F4F1EA]">
               SaberPro Open — Proyecto educativo abierto y gratuito (Licencia MIT)
             </p>
             <p>
@@ -237,13 +283,22 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <CommandSearchModal onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      )}
+
       {backupOpen && (
-        <div className="no-print fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-6 shadow-xl space-y-4">
+        <div
+          data-modal-open="true"
+          className="no-print fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+        >
+          <div className="w-full max-w-md rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-6 shadow-xl space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="text-lg font-bold">Respaldo de progreso</h2>
-                <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mt-1">
+                <h2 className="font-serif text-xl font-bold">Respaldo de progreso</h2>
+                <p className="text-sm text-[#57534E] dark:text-[#A39E96] mt-1">
                   Tu avance se guarda localmente en este navegador. Para PDF, PNG, Excel (CSV) o Markdown, ve a{' '}
                   <Link
                     to="/progreso"
@@ -256,7 +311,7 @@ export function Layout({ children }: { children: ReactNode }) {
               </div>
               <button
                 onClick={() => setBackupOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+                className="p-1.5 rounded-md hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
                 aria-label="Cerrar"
               >
                 <X className="w-4 h-4" />
@@ -266,14 +321,14 @@ export function Layout({ children }: { children: ReactNode }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 onClick={handleExport}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#181614] dark:bg-[#F4F1EA] text-white dark:text-[#11100F] hover:bg-[#1D4ED8] dark:hover:bg-[#93C5FD] text-sm font-semibold transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 Exportar JSON
               </button>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] hover:border-[#1D4ED8] text-sm font-semibold transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] hover:border-[#181614]/40 text-sm font-semibold transition-colors cursor-pointer"
               >
                 <Upload className="w-4 h-4" />
                 Importar JSON
@@ -289,10 +344,10 @@ export function Layout({ children }: { children: ReactNode }) {
 
             {backupMsg && (
               <div
-                className={`text-sm rounded-xl px-3.5 py-2.5 border ${
+                className={`text-sm rounded-lg px-3.5 py-2.5 border ${
                   backupMsg.kind === 'ok'
-                    ? 'bg-[#047857]/10 text-[#047857] dark:text-emerald-300 border-[#047857]/25'
-                    : 'bg-[#BE123C]/10 text-[#BE123C] dark:text-rose-300 border-[#BE123C]/25'
+                    ? 'bg-[#047857]/8 text-[#047857] dark:text-emerald-300 border-[#047857]/25'
+                    : 'bg-[#BE123C]/8 text-[#BE123C] dark:text-rose-300 border-[#BE123C]/25'
                 }`}
               >
                 {backupMsg.text}

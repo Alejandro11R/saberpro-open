@@ -1,10 +1,28 @@
+import { useEffect } from 'react';
 import { AlertTriangle, Clock, Lightbulb, Target } from 'lucide-react';
 import { StudyGuide } from '../types/saberpro';
 
-export function StudyGuideView({ guide }: { guide: StudyGuide }) {
+export function StudyGuideView({
+  guide,
+  highlightSection = null,
+}: {
+  guide: StudyGuide;
+  highlightSection?: number | null;
+}) {
+  useEffect(() => {
+    if (highlightSection === null) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(`guide-section-${highlightSection}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [highlightSection, guide.moduleId]);
+
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-6 space-y-4">
+      <div className="rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-6 space-y-4">
         <p className="text-[15px] leading-relaxed font-serif text-[#1C1917] dark:text-[#EAE6DF]">
           {guide.overview}
         </p>
@@ -26,15 +44,22 @@ export function StudyGuideView({ guide }: { guide: StudyGuide }) {
         </div>
       </div>
 
-      {guide.sections.map((section, idx) => (
-        <section
-          key={idx}
-          className="rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-6 space-y-4"
-        >
-          <div>
-            <h3 className="text-lg font-bold tracking-tight">{section.title}</h3>
-            <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mt-1">{section.summary}</p>
-          </div>
+      {guide.sections.map((section, idx) => {
+        const isHighlighted = highlightSection === idx;
+        return (
+          <section
+            key={idx}
+            id={`guide-section-${idx}`}
+            className={`scroll-mt-24 rounded-xl border bg-white dark:bg-[#191816] p-6 space-y-4 ${
+              isHighlighted
+                ? 'border-[#1D4ED8] border-l-[3px] border-l-[#1D4ED8]'
+                : 'border-[#DFD9CE] dark:border-[#2B2926]'
+            }`}
+          >
+            <div>
+              <h3 className="font-serif text-xl font-semibold tracking-tight">{section.title}</h3>
+              <p className="text-sm text-[#57534E] dark:text-[#A39E96] mt-1">{section.summary}</p>
+            </div>
 
           {section.formulaBox && section.formulaBox.length > 0 && (
             <div className="grid sm:grid-cols-2 gap-3">
@@ -94,13 +119,14 @@ export function StudyGuideView({ guide }: { guide: StudyGuide }) {
           )}
 
           {section.tip && (
-            <div className="rounded-xl border border-[#047857]/25 bg-[#047857]/8 dark:bg-emerald-500/10 px-4 py-3 flex items-start gap-2.5 text-sm text-[#065F46] dark:text-emerald-200">
+            <div className="rounded-lg border border-[#047857]/25 border-l-[3px] border-l-[#047857] bg-[#047857]/6 dark:bg-emerald-500/10 px-4 py-3 flex items-start gap-2.5 text-sm text-[#065F46] dark:text-emerald-200">
               <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{section.tip}</span>
             </div>
           )}
         </section>
-      ))}
+        );
+      })}
 
       {guide.commonTraps.length > 0 && (
         <section className="rounded-2xl border border-[#BE123C]/25 bg-[#BE123C]/[0.03] dark:bg-rose-950/20 p-6 space-y-4">

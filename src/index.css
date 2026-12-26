@@ -7,17 +7,17 @@
   --font-serif: "Source Serif 4", Georgia, Cambria, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-paper: #FAF8F5;
+  --color-paper: #F8F6F1;
   --color-paper-surface: #FFFFFF;
-  --color-paper-border: #E7E2DA;
-  --color-ink: #1C1917;
+  --color-paper-border: #DFD9CE;
+  --color-ink: #181614;
   --color-ink-muted: #57534E;
 
-  --color-night: #121110;
-  --color-night-surface: #1C1B19;
-  --color-night-border: #2E2C29;
-  --color-night-ink: #F5F2EB;
-  --color-night-muted: #A8A29E;
+  --color-night: #11100F;
+  --color-night-surface: #191816;
+  --color-night-border: #2B2926;
+  --color-night-ink: #F4F1EA;
+  --color-night-muted: #A39E96;
 
   --color-cobalt: #1D4ED8;
   --color-success: #047857;
@@ -86,6 +86,35 @@
 
 .rotate-y-180 {
   transform: rotateY(180deg);
+}
+
+/* Editorial structural helpers */
+.editorial-rule {
+  border-color: var(--color-paper-border);
+}
+
+html.dark .editorial-rule {
+  border-color: var(--color-night-border);
+}
+
+.editorial-card {
+  background-color: var(--color-paper-surface);
+  border: 1px solid var(--color-paper-border);
+  border-radius: 0.75rem;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+html.dark .editorial-card {
+  background-color: var(--color-night-surface);
+  border-color: var(--color-night-border);
+}
+
+.editorial-card:hover {
+  border-color: rgba(24, 22, 20, 0.28);
+}
+
+html.dark .editorial-card:hover {
+  border-color: rgba(244, 241, 234, 0.22);
 }
 
 /* Clean PDF / Print Report */
