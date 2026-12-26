@@ -216,7 +216,7 @@ export function QuestionCard({
             </button>
           </div>
 
-          <h2 className="font-serif text-[18px] sm:text-[20px] font-semibold leading-snug text-[#181614] dark:text-[#F4F1EA]">
+          <h2 className="font-sans text-[17px] sm:text-[18.5px] font-semibold leading-snug tracking-[-0.01em] text-[#181614] dark:text-[#F4F1EA]">
             {question.prompt}
           </h2>
 
@@ -288,7 +288,7 @@ export function QuestionCard({
                 {showHint ? 'Ocultar pista' : 'Ver una pista antes de responder'}
               </button>
               {showHint && (
-                <div className="mt-2 rounded-lg border border-[#B45309]/25 border-l-[3px] border-l-[#B45309] bg-[#B45309]/6 px-3.5 py-2.5 text-xs text-[#78350F] dark:text-amber-200 leading-relaxed">
+                <div className="mt-2 rounded-lg border border-[#B45309]/30 bg-[#B45309]/6 px-3.5 py-2.5 text-xs text-[#78350F] dark:text-amber-200 leading-relaxed">
                   {question.hint}
                 </div>
               )}
@@ -297,8 +297,10 @@ export function QuestionCard({
 
           {showFeedback && (
             <div
-              className={`rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] border-l-[3px] bg-[#FAF8F5] dark:bg-[#141311] p-4 space-y-3 ${
-                selectedKey === question.correctKey ? 'border-l-[#047857]' : 'border-l-[#BE123C]'
+              className={`rounded-lg border bg-[#FAF8F5] dark:bg-[#141311] p-4 space-y-3 ${
+                selectedKey === question.correctKey
+                  ? 'border-[#047857]/35'
+                  : 'border-[#BE123C]/35'
               }`}
             >
               <div className="flex items-center gap-2 text-sm font-bold">

@@ -53,7 +53,7 @@ export function ModuleDetailPage() {
             Volver a todos los módulos
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">{mod.name}</h1>
+            <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-[-0.025em]">{mod.name}</h1>
             {stats.estimatedScore !== null && (
               <ScoreBadge score={stats.estimatedScore} isEnglish={mod.id === 'ingles'} />
             )}

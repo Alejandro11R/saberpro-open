@@ -106,11 +106,11 @@ export function Layout({ children }: { children: ReactNode }) {
               className="w-8.5 h-8.5 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/10"
             />
             <div className="leading-tight">
-              <div className="font-serif font-bold text-[16px] tracking-tight whitespace-nowrap">
+              <div className="font-sans font-bold text-[15.5px] tracking-[-0.02em] whitespace-nowrap">
                 SaberPro Open
               </div>
-              <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#57534E] dark:text-[#A39E96] hidden sm:block whitespace-nowrap">
-                Edición abierta · MIT
+              <div className="text-[11px] font-medium text-[#57534E] dark:text-[#A39E96] hidden sm:block whitespace-nowrap">
+                Todas las carreras · MIT
               </div>
             </div>
           </Link>
@@ -297,7 +297,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="w-full max-w-md rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-6 shadow-xl space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="font-serif text-xl font-bold">Respaldo de progreso</h2>
+                <h2 className="font-sans text-lg font-bold tracking-[-0.02em]">Respaldo de progreso</h2>
                 <p className="text-sm text-[#57534E] dark:text-[#A39E96] mt-1">
                   Tu avance se guarda localmente en este navegador. Para PDF, PNG, Excel (CSV) o Markdown, ve a{' '}
                   <Link

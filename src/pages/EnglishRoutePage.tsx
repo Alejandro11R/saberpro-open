@@ -88,7 +88,7 @@ export function EnglishRoutePage() {
           <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0369A1] dark:text-sky-300">
             Ruta especial para retomar · MCER -A1 → B2 · Audio incluido
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
+          <h1 className="font-sans text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-tight">
             Inglés Saber Pro: las 7 partes paso a paso
           </h1>
           <p className="text-sm sm:text-[15px] text-[#57534E] dark:text-[#A39E96] leading-relaxed max-w-2xl">
@@ -159,7 +159,7 @@ export function EnglishRoutePage() {
             return (
               <article
                 key={g.part}
-                className="rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] border-l-[3px] border-l-[#0369A1] bg-white dark:bg-[#191816] p-5 flex flex-col justify-between gap-4"
+                className="rounded-xl border border-[#E5E0D8] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-5 flex flex-col justify-between gap-4 hover:border-[#C8C0B4] dark:hover:border-[#3F3B36] transition-all"
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
@@ -171,7 +171,7 @@ export function EnglishRoutePage() {
                     </span>
                   </div>
                   <div>
-                    <h3 className="font-serif font-semibold text-lg leading-snug">{g.title}</h3>
+                    <h3 className="font-sans font-bold text-[16.5px] tracking-[-0.015em] leading-snug">{g.title}</h3>
                     <p className="text-xs text-[#57534E] dark:text-[#A39E96] mt-1 leading-relaxed">
                       {g.skillTested}
                     </p>
@@ -220,12 +220,12 @@ export function EnglishRoutePage() {
                 id={`lesson-${lesson.id}`}
                 className={`scroll-mt-24 rounded-xl border bg-white dark:bg-[#191816] p-6 space-y-4 ${
                   isHighlighted
-                    ? 'border-[#0369A1] border-l-[3px] border-l-[#0369A1]'
-                    : 'border-[#DFD9CE] dark:border-[#2B2926]'
+                    ? 'border-[#1D4ED8] ring-1 ring-[#1D4ED8]/25'
+                    : 'border-[#E5E0D8] dark:border-[#2B2926]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#ECE7DD] dark:border-[#262421]">
-                  <h3 className="font-serif text-xl font-semibold">{lesson.title}</h3>
+                  <h3 className="font-sans text-lg font-bold tracking-[-0.015em]">{lesson.title}</h3>
                   <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold border border-[#0369A1]/25 bg-[#0369A1]/8 text-[#0369A1] dark:text-sky-300">
                     Nivel {lesson.level}
                   </span>
@@ -250,7 +250,7 @@ export function EnglishRoutePage() {
                     </div>
                   ))}
                 </div>
-                <div className="rounded-lg bg-[#BE123C]/6 dark:bg-rose-950/25 border border-[#BE123C]/20 border-l-[3px] border-l-[#BE123C] p-3.5 space-y-1">
+                <div className="rounded-lg bg-[#BE123C]/6 dark:bg-rose-950/25 border border-[#BE123C]/20 p-3.5 space-y-1">
                   <div className="text-xs font-bold text-[#BE123C] dark:text-rose-300">
                     Errores típicos a evitar:
                   </div>
@@ -312,7 +312,7 @@ export function EnglishRoutePage() {
                   <span className="opacity-40">·</span>
                   <span>{activeCard.level}</span>
                 </div>
-                <div className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">
+                <div className="font-sans text-3xl sm:text-4xl font-bold tracking-[-0.025em]">
                   {activeCard.front}
                 </div>
                 <div className="flex items-center gap-2">
@@ -336,7 +336,7 @@ export function EnglishRoutePage() {
 
               {/* Back */}
               <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-xl border border-[#0369A1]/40 bg-[#F0F7FC] dark:bg-[#16202A] p-8 flex flex-col items-center justify-center text-center shadow-xs space-y-3.5">
-                <div className="font-serif text-2xl sm:text-3xl font-semibold text-[#0369A1] dark:text-sky-300">
+                <div className="font-sans text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#0369A1] dark:text-sky-300">
                   {activeCard.translation}
                 </div>
                 <p className="text-sm sm:text-base font-serif italic max-w-lg">

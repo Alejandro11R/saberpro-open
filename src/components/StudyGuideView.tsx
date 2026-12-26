@@ -52,12 +52,12 @@ export function StudyGuideView({
             id={`guide-section-${idx}`}
             className={`scroll-mt-24 rounded-xl border bg-white dark:bg-[#191816] p-6 space-y-4 ${
               isHighlighted
-                ? 'border-[#1D4ED8] border-l-[3px] border-l-[#1D4ED8]'
-                : 'border-[#DFD9CE] dark:border-[#2B2926]'
+                ? 'border-[#1D4ED8] ring-1 ring-[#1D4ED8]/25'
+                : 'border-[#E5E0D8] dark:border-[#2B2926]'
             }`}
           >
             <div>
-              <h3 className="font-serif text-xl font-semibold tracking-tight">{section.title}</h3>
+              <h3 className="font-sans text-lg font-bold tracking-[-0.015em]">{section.title}</h3>
               <p className="text-sm text-[#57534E] dark:text-[#A39E96] mt-1">{section.summary}</p>
             </div>
 
@@ -119,7 +119,7 @@ export function StudyGuideView({
           )}
 
           {section.tip && (
-            <div className="rounded-lg border border-[#047857]/25 border-l-[3px] border-l-[#047857] bg-[#047857]/6 dark:bg-emerald-500/10 px-4 py-3 flex items-start gap-2.5 text-sm text-[#065F46] dark:text-emerald-200">
+            <div className="rounded-lg border border-[#047857]/25 bg-[#047857]/6 dark:bg-emerald-500/10 px-4 py-3 flex items-start gap-2.5 text-sm text-[#065F46] dark:text-emerald-200">
               <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{section.tip}</span>
             </div>
