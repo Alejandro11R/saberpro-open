@@ -1,4 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { trackEvent } from '../components/AnalyticsTracker';
 import { CAREER_MAP } from '../data/careers';
 import { ALL_QUESTIONS, getQuestionsByModule } from '../data/questions';
 import {
@@ -135,6 +136,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setCareerProfile = useCallback((careerId: CareerId) => {
+    trackEvent('career_selected', { career: careerId });
     setProgress((prev) => ({
       ...prev,
       careerId,
@@ -197,6 +199,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const saveExamSession = useCallback((session: ExamSessionRecord) => {
+    trackEvent('exam_completed', { mode: session.mode, questions: session.totalQuestions });
     setProgress((prev) => ({
       ...prev,
       examHistory: [session, ...prev.examHistory].slice(0, 30),

@@ -61,9 +61,17 @@ const QUICK_LINKS: SearchResult[] = [
     id: 'quick-calendario',
     category: 'atajo',
     title: 'Calendario Saber Pro 2027',
-    subtitle: 'Fechas clave, checklist de inscripción y calculadora global.',
+    subtitle: 'Plan semanal (.ics), fechas clave, checklist y calculadora global.',
     badge: '2027',
     to: '/calendario',
+  },
+  {
+    id: 'quick-plan-ics',
+    category: 'atajo',
+    title: 'Plan de estudio semanal y exportar (.ics)',
+    subtitle: 'Importa tus sesiones de repaso a Google Calendar, Apple Calendar u Outlook.',
+    badge: 'Plan',
+    to: '/calendario?focus=plan',
   },
   {
     id: 'quick-express',

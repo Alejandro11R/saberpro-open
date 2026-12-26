@@ -11,6 +11,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react';
+import { trackEvent } from '../components/AnalyticsTracker';
 import { ScoreBadge } from '../components/ScoreBadge';
 import { useProgress } from '../context/ProgressContext';
 import {
@@ -46,10 +47,12 @@ export function ProgressReportPage() {
   };
 
   const handlePrintPdf = () => {
+    trackEvent('report_exported', { format: 'pdf' });
     window.print();
   };
 
   const handleExportCsv = () => {
+    trackEvent('report_exported', { format: 'csv' });
     const date = new Date().toISOString().slice(0, 10);
     downloadTextFile(
       `saberpro-open-reporte-${date}.csv`,
@@ -60,6 +63,7 @@ export function ProgressReportPage() {
   };
 
   const handleExportMd = () => {
+    trackEvent('report_exported', { format: 'md' });
     const date = new Date().toISOString().slice(0, 10);
     downloadTextFile(
       `saberpro-open-reporte-${date}.md`,
@@ -70,12 +74,14 @@ export function ProgressReportPage() {
   };
 
   const handleExportJson = () => {
+    trackEvent('report_exported', { format: 'json' });
     const date = new Date().toISOString().slice(0, 10);
     downloadTextFile(`saberpro-open-progreso-${date}.json`, getExportJson());
     notify('Respaldo JSON descargado.');
   };
 
   const handleExportPng = async () => {
+    trackEvent('report_exported', { format: 'png' });
     setPngBusy(true);
     try {
       const blob = await generateShareCardPng(summary);

@@ -10,6 +10,7 @@ import {
   Swords,
   Trophy,
 } from 'lucide-react';
+import { trackEvent } from '../components/AnalyticsTracker';
 import { QuestionCard } from '../components/QuestionCard';
 import { useProgress } from '../context/ProgressContext';
 import { MODULES_META } from '../data/modulesMeta';
@@ -85,6 +86,7 @@ export function ChallengePage() {
 
     const chosen = shuffleArray(pool).slice(0, Math.min(count, pool.length));
     const ready = chosen.map((q) => shuffleQuestionOptions(q, stringToSeed(q.id + title)));
+    trackEvent('challenge_created', { count: ready.length });
     setActiveQuestions(ready);
     setActiveTitle(`${title} (${ready.length})`);
     setAnswers({});

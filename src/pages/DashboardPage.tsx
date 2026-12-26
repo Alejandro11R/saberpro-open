@@ -377,7 +377,7 @@ export function DashboardPage() {
             to="/calendario"
             className="inline-flex items-center gap-1 text-xs font-semibold text-[#181614] dark:text-[#F4F1EA] hover:text-[#1D4ED8] dark:hover:text-[#93C5FD]"
           >
-            Fechas, checklist y calculadora
+            Fechas, plan semanal (.ics) y calculadora
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>

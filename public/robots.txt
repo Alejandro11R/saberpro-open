@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alejandro11r.github.io/saberpro-open/sitemap.xml

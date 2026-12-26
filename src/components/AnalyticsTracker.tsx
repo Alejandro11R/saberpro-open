@@ -8,7 +8,8 @@ declare global {
         payload?:
           | string
           | Record<string, unknown>
-          | ((props: Record<string, unknown>) => Record<string, unknown>)
+          | ((props: Record<string, unknown>) => Record<string, unknown>),
+        data?: Record<string, string | number | boolean>
       ) => void;
     };
   }
@@ -16,6 +17,27 @@ declare global {
 
 const PROD_HOST = 'alejandro11r.github.io';
 const BASE_PATH = '/saberpro-open';
+
+export function trackEvent(
+  eventName: string,
+  data?: Record<string, string | number | boolean>
+): void {
+  if (typeof window === 'undefined' || window.location.hostname !== PROD_HOST) {
+    return;
+  }
+  if (typeof window.umami?.track !== 'function') {
+    return;
+  }
+  try {
+    if (data) {
+      window.umami.track(eventName, data);
+    } else {
+      window.umami.track(eventName);
+    }
+  } catch {
+    // Ignorar fallos de analítica o bloqueadores sin afectar la app
+  }
+}
 
 export function buildSafeAnalyticsPath(pathname: string): string {
   const withoutQuery = pathname.split(/[?#]/)[0] || '/';
