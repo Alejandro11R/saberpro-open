@@ -63,7 +63,7 @@ export function ModuleDetailPage() {
 
         <Link
           to={mod.id === 'comunicacion-escrita' ? '/ensayo' : `/practica/${mod.id}`}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#181614] dark:bg-[#F4F1EA] text-[#F8F6F1] dark:text-[#11100F] hover:bg-[#1D4ED8] dark:hover:bg-[#93C5FD] text-sm font-semibold shrink-0 transition-colors"
+          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#181614] dark:bg-[#F4F1EA] text-[#F8F6F1] dark:text-[#11100F] hover:bg-[#1D4ED8] dark:hover:bg-[#93C5FD] text-sm font-semibold shrink-0 transition-colors"
         >
           <PlayCircle className="w-4 h-4" />
           {mod.id === 'comunicacion-escrita'
@@ -73,7 +73,7 @@ export function ModuleDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-6 border-b border-[#DFD9CE] dark:border-[#2B2926]">
+      <div className="flex flex-nowrap overflow-x-auto gap-5 sm:gap-6 border-b border-[#DFD9CE] dark:border-[#2B2926]">
         {[
           { id: 'guia', label: 'Guía de Estudio', icon: BookOpen },
           { id: 'practicar', label: 'Practicar por Afirmación', icon: PlayCircle },
@@ -85,7 +85,7 @@ export function ModuleDetailPage() {
             <button
               key={t.id}
               onClick={() => setTab(t.id as typeof tab)}
-              className={`inline-flex items-center gap-1.5 pb-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 pb-3 text-sm font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
                 active
                   ? 'border-[#1D4ED8] text-[#181614] dark:border-[#60A5FA] dark:text-[#F4F1EA]'
                   : 'border-transparent text-[#57534E] dark:text-[#A39E96] hover:text-[#181614] dark:hover:text-[#F4F1EA]'

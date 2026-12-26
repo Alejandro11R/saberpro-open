@@ -145,7 +145,7 @@ export function EssayWorkshopPage() {
               setPromptId(e.target.value);
               setEditingEssayId(null);
             }}
-            className="rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5] dark:bg-[#161513] px-3 py-1.5 text-sm font-medium"
+            className="w-full sm:w-auto max-w-full rounded-lg border border-[#E7E2DA] dark:border-[#2E2C29] bg-[#FAF8F5] dark:bg-[#161513] px-3 py-1.5 text-sm font-medium"
           >
             {ESSAY_PROMPTS.map((p) => (
               <option key={p.id} value={p.id}>
@@ -181,8 +181,8 @@ export function EssayWorkshopPage() {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Escribe aquí tu texto argumentativo. Separa cada párrafo con una línea en blanco (Enter doble) para que el analizador mida tu estructura correctamente..."
-            rows={16}
-            className="w-full rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 sm:p-6 font-serif text-[16px] leading-8 focus:outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 resize-y"
+            rows={11}
+            className="w-full sm:min-h-[380px] rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-4 sm:p-6 font-serif text-[16px] leading-8 focus:outline-none focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/15 resize-y"
           />
 
           <div className="flex flex-wrap items-center gap-3">

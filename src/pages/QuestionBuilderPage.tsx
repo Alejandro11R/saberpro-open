@@ -89,7 +89,7 @@ export function QuestionBuilderPage() {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-6 rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 sm:p-6 space-y-4">
+        <div className="lg:col-span-6 min-w-0 rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-4 sm:p-6 space-y-4">
           <div className="grid sm:grid-cols-2 gap-3">
             <label className="space-y-1 text-xs">
               <span className="font-semibold">Módulo</span>
@@ -223,7 +223,7 @@ export function QuestionBuilderPage() {
           </label>
         </div>
 
-        <div className="lg:col-span-6 space-y-4">
+        <div className="lg:col-span-6 min-w-0 space-y-4">
           <div className="text-xs font-bold uppercase tracking-wider text-[#57534E] dark:text-[#A8A29E]">
             Vista previa en vivo
           </div>

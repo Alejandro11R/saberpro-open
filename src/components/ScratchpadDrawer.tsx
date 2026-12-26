@@ -97,7 +97,7 @@ export function ScratchpadDrawer({ open, onClose, moduleName }: ScratchpadDrawer
     <aside
       data-modal-open="true"
       aria-label="Bloc de apuntes y calculadora"
-      className="no-print fixed right-0 top-16 bottom-0 z-40 w-full sm:w-96 border-l border-[#DFD9CE] dark:border-[#2B2926] bg-[#FAF8F5] dark:bg-[#161513] shadow-xl flex flex-col"
+      className="no-print fixed inset-x-0 sm:left-auto sm:right-0 top-16 bottom-0 z-40 w-full sm:w-96 border-l border-[#DFD9CE] dark:border-[#2B2926] bg-[#FAF8F5] dark:bg-[#161513] shadow-xl flex flex-col"
     >
       <div className="px-4 py-3 border-b border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#1C1B19] flex items-center justify-between gap-2">
         <div className="min-w-0">

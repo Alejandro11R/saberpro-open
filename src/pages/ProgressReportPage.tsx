@@ -166,23 +166,23 @@ export function ProgressReportPage() {
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="print-clean-card rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 space-y-1">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="print-clean-card rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-3.5 sm:p-5 space-y-1 min-w-0">
           <div className="text-xs font-medium text-[#57534E] dark:text-[#A8A29E]">
             Puntaje global estimado
           </div>
-          <div className="text-3xl font-extrabold font-mono text-[#1D4ED8] dark:text-[#93C5FD]">
+          <div className="text-2xl sm:text-3xl font-extrabold font-mono text-[#1D4ED8] dark:text-[#93C5FD]">
             {summary.globalEstimatedScore ?? '—'}
-            <span className="text-sm font-normal text-[#57534E]"> /300</span>
+            <span className="text-xs sm:text-sm font-normal text-[#57534E]"> /300</span>
           </div>
           <div className="text-xs text-[#57534E] dark:text-[#A8A29E]">{summary.globalLevelLabel}</div>
         </div>
 
-        <div className="print-clean-card rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 space-y-1">
+        <div className="print-clean-card rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-3.5 sm:p-5 space-y-1 min-w-0">
           <div className="text-xs font-medium text-[#57534E] dark:text-[#A8A29E]">
             Inglés (MCER estimado)
           </div>
-          <div className="text-3xl font-extrabold font-mono text-[#0369A1] dark:text-sky-300">
+          <div className="text-2xl sm:text-3xl font-extrabold font-mono text-[#0369A1] dark:text-sky-300">
             {summary.englishCEFR ?? '—'}
           </div>
           <div className="text-xs text-[#57534E] dark:text-[#A8A29E]">
@@ -190,27 +190,27 @@ export function ProgressReportPage() {
           </div>
         </div>
 
-        <div className="print-clean-card rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 space-y-1">
+        <div className="print-clean-card rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-3.5 sm:p-5 space-y-1 min-w-0">
           <div className="text-xs font-medium text-[#57534E] dark:text-[#A8A29E] flex items-center gap-1">
             <Flame className="w-3.5 h-3.5 text-[#B45309]" />
             Racha actual
           </div>
-          <div className="text-3xl font-extrabold font-mono text-[#B45309] dark:text-amber-400">
+          <div className="text-2xl sm:text-3xl font-extrabold font-mono text-[#B45309] dark:text-amber-400">
             {summary.currentStreak}
-            <span className="text-sm font-normal text-[#57534E]"> día(s)</span>
+            <span className="text-xs sm:text-sm font-normal text-[#57534E]"> día(s)</span>
           </div>
           <div className="text-xs text-[#57534E] dark:text-[#A8A29E]">
             Hoy: {todayQuestionsCount}/{dailyGoal} preguntas
           </div>
         </div>
 
-        <div className="print-clean-card rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-5 space-y-1">
+        <div className="print-clean-card rounded-2xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] p-3.5 sm:p-5 space-y-1 min-w-0">
           <div className="text-xs font-medium text-[#57534E] dark:text-[#A8A29E]">
             Cobertura del banco
           </div>
-          <div className="text-3xl font-extrabold font-mono">
+          <div className="text-2xl sm:text-3xl font-extrabold font-mono">
             {summary.totalAnswered}
-            <span className="text-sm font-normal text-[#57534E]"> /{summary.totalBankQuestions}</span>
+            <span className="text-xs sm:text-sm font-normal text-[#57534E]"> /{summary.totalBankQuestions}</span>
           </div>
           <div className="text-xs text-[#57534E] dark:text-[#A8A29E]">
             {summary.essaysCount} ensayo(s) · {summary.errorQueueCount} error(es)

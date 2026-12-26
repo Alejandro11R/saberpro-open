@@ -114,8 +114,8 @@ export function QuestionCard({
       className={`grid gap-6 ${hasLeftPane ? 'lg:grid-cols-12 items-start' : 'max-w-3xl mx-auto'}`}
     >
       {hasLeftPane && (
-        <div className="lg:col-span-6 space-y-4 lg:sticky lg:top-24">
-          <div className="rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-5 sm:p-6 space-y-4">
+        <div className="lg:col-span-6 min-w-0 space-y-4 lg:sticky lg:top-24">
+          <div className="rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-4 sm:p-6 space-y-4 overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#ECE7DD] dark:border-[#262421]">
               <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#93C5FD]">
                 {question.contextTitle ?? 'Contexto de la pregunta'}
@@ -162,7 +162,7 @@ export function QuestionCard({
                 <p className="text-xs text-[#57534E] dark:text-[#A39E96]">
                   Banco compartido de palabras (A–H). Sobran 3 opciones:
                 </p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {question.sharedWordBank.map((item) => (
                     <div
                       key={item.key}
@@ -190,8 +190,8 @@ export function QuestionCard({
         </div>
       )}
 
-      <div className={`${hasLeftPane ? 'lg:col-span-6' : ''} space-y-4`}>
-        <div className="rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-5 sm:p-6 space-y-5">
+      <div className={`${hasLeftPane ? 'lg:col-span-6' : ''} min-w-0 space-y-4`}>
+        <div className="rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-4 sm:p-6 space-y-5">
           <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#ECE7DD] dark:border-[#262421]">
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#57534E] dark:text-[#A39E96]">
               <span className="font-semibold uppercase tracking-wide text-[#181614] dark:text-[#F4F1EA]">
@@ -220,7 +220,7 @@ export function QuestionCard({
             {question.prompt}
           </h2>
 
-          <div className={isPart1 ? 'grid grid-cols-2 gap-2.5' : 'space-y-2'}>
+          <div className={isPart1 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2'}>
             {question.options.map((opt) => {
               const isSelected = selectedKey === opt.key;
               const isCorrect = question.correctKey === opt.key;
@@ -345,7 +345,7 @@ export function QuestionCard({
             </div>
           )}
 
-          <div className="text-[11px] font-mono text-[#57534E] dark:text-[#A39E96] flex flex-wrap gap-3 pt-1">
+          <div className="hidden sm:flex text-[11px] font-mono text-[#57534E] dark:text-[#A39E96] flex-wrap gap-3 pt-1">
             <span>
               Atajos: <kbd className="px-1 rounded bg-black/5 dark:bg-white/10">A–{isPart1 ? 'H' : 'D'}</kbd> responder
             </span>

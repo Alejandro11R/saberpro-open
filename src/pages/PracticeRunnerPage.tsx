@@ -209,7 +209,7 @@ export function PracticeRunnerPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             onClick={() => setScratchpadOpen((v) => !v)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
@@ -245,7 +245,7 @@ export function PracticeRunnerPage() {
             {focusMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{focusMode ? 'Salir enfoque' : 'Modo enfoque'}</span>
           </button>
-          <div className="w-24 sm:w-36 h-2 rounded-full bg-[#E7E2DA] dark:bg-[#2E2C29] overflow-hidden">
+          <div className="w-full sm:w-32 h-2 rounded-full bg-[#E7E2DA] dark:bg-[#2E2C29] overflow-hidden">
             <div
               className="h-full bg-[#1D4ED8] transition-all"
               style={{ width: `${((index + 1) / questions.length) * 100}%` }}
@@ -264,11 +264,11 @@ export function PracticeRunnerPage() {
         onNext={handleNext}
       />
 
-      <div className="flex items-center justify-between pt-2">
+      <div className="flex items-center justify-between gap-3 pt-2">
         <button
           disabled={index === 0}
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] text-sm font-semibold disabled:opacity-40 cursor-pointer"
+          className="inline-flex items-center justify-center flex-1 sm:flex-none gap-1.5 px-4 py-2.5 rounded-xl border border-[#E7E2DA] dark:border-[#2E2C29] bg-white dark:bg-[#1C1B19] text-sm font-semibold disabled:opacity-40 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Anterior
@@ -276,9 +276,9 @@ export function PracticeRunnerPage() {
 
         <button
           onClick={handleNext}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#181614] dark:bg-[#F4F1EA] text-[#F8F6F1] dark:text-[#11100F] hover:bg-[#1D4ED8] dark:hover:bg-[#93C5FD] text-sm font-semibold cursor-pointer transition-colors"
+          className="inline-flex items-center justify-center flex-1 sm:flex-none gap-1.5 px-5 py-2.5 rounded-lg bg-[#181614] dark:bg-[#F4F1EA] text-[#F8F6F1] dark:text-[#11100F] hover:bg-[#1D4ED8] dark:hover:bg-[#93C5FD] text-sm font-semibold cursor-pointer transition-colors"
         >
-          {index < questions.length - 1 ? 'Siguiente pregunta' : 'Ver resumen'}
+          {index < questions.length - 1 ? 'Siguiente' : 'Ver resumen'}
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

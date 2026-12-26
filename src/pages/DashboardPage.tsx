@@ -197,30 +197,30 @@ export function DashboardPage() {
             preguntas originales, inglés A1–B2 con audio de pronunciación, simulacros cronometrados y
             taller de ensayo.
           </p>
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3 pt-1">
             <Link
               to="/diagnostico"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#181614] dark:bg-[#F4F1EA] text-[#F8F6F1] dark:text-[#11100F] hover:bg-[#1D4ED8] dark:hover:bg-[#93C5FD] text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#181614] dark:bg-[#F4F1EA] text-[#F8F6F1] dark:text-[#11100F] hover:bg-[#1D4ED8] dark:hover:bg-[#93C5FD] text-sm font-semibold transition-colors"
             >
               <Compass className="w-4 h-4" />
               Diagnóstico rápido (25 min)
             </Link>
             <Link
               to="/simulacro"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] hover:border-[#181614]/40 dark:hover:border-[#F4F1EA]/30 text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] hover:border-[#181614]/40 dark:hover:border-[#F4F1EA]/30 text-sm font-semibold transition-colors"
             >
               <Timer className="w-4 h-4" />
               Simulacro cronometrado
             </Link>
           </div>
-          <p className="text-xs font-mono text-[#78716C] dark:text-[#78716C]">
+          <p className="hidden sm:block text-xs font-mono text-[#78716C] dark:text-[#78716C]">
             Tip: presiona <kbd className="px-1.5 py-0.5 rounded border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] text-[#181614] dark:text-[#F4F1EA]">Ctrl+K</kbd> para buscar cualquier tema, fórmula o palabra en inglés.
           </p>
         </div>
 
         {/* Single unified editorial status ledger */}
         <aside className="lg:col-span-5 rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] divide-y divide-[#DFD9CE] dark:divide-[#2B2926]">
-          <div className="p-5 space-y-3">
+          <div className="p-4 sm:p-5 space-y-3">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#57534E] dark:text-[#A39E96]">
@@ -254,7 +254,7 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <div className="px-5 py-4 space-y-1">
+          <div className="p-4 sm:px-5 sm:py-4 space-y-1">
             <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#57534E] dark:text-[#A39E96]">
               Siguiente paso sugerido
             </div>
@@ -292,7 +292,7 @@ export function DashboardPage() {
             )}
           </div>
 
-          <div className="px-5 py-4 space-y-3">
+          <div className="p-4 sm:px-5 sm:py-4 space-y-3">
             <div className="grid grid-cols-3 gap-3 text-left">
               <div>
                 <div className="text-[10.5px] font-mono uppercase text-[#57534E] dark:text-[#A39E96] flex items-center gap-1">

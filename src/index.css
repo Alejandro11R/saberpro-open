@@ -30,6 +30,8 @@
     font-family: var(--font-sans);
     font-size: 100%;
     scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html[data-font-scale="large"] {
@@ -44,6 +46,7 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
 
   html.dark body {

@@ -74,7 +74,7 @@ export function CommandSearchModal({ onClose }: CommandSearchModalProps) {
   return (
     <div
       data-modal-open="true"
-      className="no-print fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-start justify-center pt-[10vh] px-4"
+      className="no-print fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-start justify-center pt-4 sm:pt-[10vh] px-3 sm:px-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -114,7 +114,7 @@ export function CommandSearchModal({ onClose }: CommandSearchModalProps) {
           </button>
         </div>
 
-        <div ref={listRef} className="max-h-[58vh] overflow-y-auto p-2 space-y-1">
+        <div ref={listRef} className="max-h-[68dvh] sm:max-h-[58vh] overflow-y-auto p-2 space-y-1">
           {results.length === 0 ? (
             <div className="py-12 px-4 text-center space-y-1">
               <p className="text-sm font-semibold">Sin resultados para “{query}”</p>
@@ -177,7 +177,7 @@ export function CommandSearchModal({ onClose }: CommandSearchModalProps) {
         </div>
 
         <div className="px-4 py-2 border-t border-[#DFD9CE] dark:border-[#2B2926] bg-white/80 dark:bg-[#1C1B19] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#57534E] dark:text-[#A39E96]">
-          <span>↑↓ navegar · Enter abrir · Esc cerrar</span>
+          <span className="hidden sm:inline">↑↓ navegar · Enter abrir · Esc cerrar</span>
           <span>14 módulos · guías · 60 flashcards · 232 preguntas</span>
         </div>
       </div>

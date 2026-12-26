@@ -4,6 +4,7 @@ import {
   AlertCircle,
   BarChart3,
   BookOpen,
+  Calendar,
   Download,
   ExternalLink,
   Home,
@@ -13,6 +14,7 @@ import {
   PenLine,
   Search,
   Sun,
+  Swords,
   Timer,
   Upload,
   X,
@@ -48,6 +50,10 @@ export function Layout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileOpen) {
+        setMobileOpen(false);
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
@@ -63,7 +69,7 @@ export function Layout({ children }: { children: ReactNode }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [mobileOpen]);
 
   const navItems = [
     { to: '/', label: 'Inicio', icon: Home, end: true },
@@ -96,17 +102,17 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F6F1] text-[#181614] dark:bg-[#11100F] dark:text-[#F4F1EA] transition-colors">
       <header className="no-print sticky top-0 z-40 border-b border-[#DFD9CE] dark:border-[#2B2926] bg-[#F8F6F1]/95 dark:bg-[#11100F]/95 backdrop-blur">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group min-w-0">
             <img
               src="./logo.png"
               alt="Logo SaberPro Open"
               width={34}
               height={34}
-              className="w-8.5 h-8.5 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/10"
+              className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/10 shrink-0"
             />
-            <div className="leading-tight">
-              <div className="font-sans font-bold text-[15.5px] tracking-[-0.02em] whitespace-nowrap">
+            <div className="leading-tight min-w-0">
+              <div className="font-sans font-bold text-[15px] sm:text-[15.5px] tracking-[-0.02em] whitespace-nowrap truncate">
                 SaberPro Open
               </div>
               <div className="text-[11px] font-medium text-[#57534E] dark:text-[#A39E96] hidden sm:block whitespace-nowrap">
@@ -201,7 +207,18 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
 
         {mobileOpen && (
-          <nav className="lg:hidden border-t border-[#DFD9CE] dark:border-[#2B2926] px-4 py-3 space-y-1 bg-[#F8F6F1] dark:bg-[#11100F]">
+          <nav className="lg:hidden border-t border-[#DFD9CE] dark:border-[#2B2926] px-3.5 py-3 space-y-1 bg-[#F8F6F1] dark:bg-[#11100F] max-h-[calc(100dvh-4rem)] overflow-y-auto">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                setSearchOpen(true);
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 mb-2 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] text-sm text-[#57534E] dark:text-[#A39E96] cursor-pointer"
+            >
+              <Search className="w-4 h-4 shrink-0" />
+              <span>Buscar conceptos, guías y preguntas…</span>
+            </button>
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -230,22 +247,40 @@ export function Layout({ children }: { children: ReactNode }) {
                 </NavLink>
               );
             })}
-            <button
-              onClick={() => {
-                setMobileOpen(false);
-                setBackupMsg(null);
-                setBackupOpen(true);
-              }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#57534E] dark:text-[#A39E96] cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              Exportar / Importar JSON
-            </button>
+            <div className="pt-2 mt-2 border-t border-[#DFD9CE] dark:border-[#2B2926] space-y-1">
+              <NavLink
+                to="/calendario"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#57534E] dark:text-[#A39E96]"
+              >
+                <Calendar className="w-4 h-4" />
+                Calendario 2027
+              </NavLink>
+              <NavLink
+                to="/reto"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#57534E] dark:text-[#A39E96]"
+              >
+                <Swords className="w-4 h-4" />
+                Reto por enlace
+              </NavLink>
+              <button
+                onClick={() => {
+                  setMobileOpen(false);
+                  setBackupMsg(null);
+                  setBackupOpen(true);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#57534E] dark:text-[#A39E96] cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                Exportar / Importar JSON
+              </button>
+            </div>
           </nav>
         )}
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-5 sm:py-9">
         {children}
       </main>
 

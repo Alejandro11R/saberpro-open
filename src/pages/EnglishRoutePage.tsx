@@ -123,7 +123,7 @@ export function EnglishRoutePage() {
       </section>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-6 border-b border-[#DFD9CE] dark:border-[#2B2926]">
+      <div className="flex flex-nowrap overflow-x-auto gap-5 sm:gap-6 border-b border-[#DFD9CE] dark:border-[#2B2926]">
         {[
           { id: 'mapa', label: 'Mapa de 7 Partes', icon: Map },
           { id: 'gramatica', label: 'Guía de Gramática (6)', icon: BookOpen },
@@ -135,7 +135,7 @@ export function EnglishRoutePage() {
             <button
               key={t.id}
               onClick={() => setTab(t.id as EnglishTab)}
-              className={`inline-flex items-center gap-1.5 pb-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 pb-3 text-sm font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
                 active
                   ? 'border-[#0369A1] text-[#181614] dark:border-sky-400 dark:text-[#F4F1EA]'
                   : 'border-transparent text-[#57534E] dark:text-[#A39E96] hover:text-[#181614] dark:hover:text-[#F4F1EA]'
@@ -299,12 +299,12 @@ export function EnglishRoutePage() {
             className="perspective-1000 cursor-pointer select-none"
           >
             <div
-              className={`relative min-h-[275px] w-full transition-transform duration-500 transform-style-3d ${
+              className={`relative min-h-[300px] sm:min-h-[275px] w-full transition-transform duration-500 transform-style-3d ${
                 flipped ? 'rotate-y-180' : ''
               }`}
             >
               {/* Front */}
-              <div className="backface-hidden absolute inset-0 rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-8 flex flex-col items-center justify-center text-center shadow-xs space-y-4">
+              <div className="backface-hidden absolute inset-0 rounded-xl border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] p-5 sm:p-8 flex flex-col items-center justify-center text-center shadow-xs space-y-4">
                 <div className="flex items-center gap-2 font-mono text-[11px] text-[#57534E] dark:text-[#A39E96]">
                   <span className="uppercase tracking-wider text-[#0369A1] dark:text-sky-300 font-semibold">
                     {FLASHCARD_DECK_LABELS[activeCard.deck]}
@@ -312,10 +312,10 @@ export function EnglishRoutePage() {
                   <span className="opacity-40">·</span>
                   <span>{activeCard.level}</span>
                 </div>
-                <div className="font-sans text-3xl sm:text-4xl font-bold tracking-[-0.025em]">
+                <div className="font-sans text-2xl sm:text-4xl font-bold tracking-[-0.025em] break-words max-w-full">
                   {activeCard.front}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   <SpeakButton
                     text={activeCard.front}
                     label="Escuchar"
@@ -335,8 +335,8 @@ export function EnglishRoutePage() {
               </div>
 
               {/* Back */}
-              <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-xl border border-[#0369A1]/40 bg-[#F0F7FC] dark:bg-[#16202A] p-8 flex flex-col items-center justify-center text-center shadow-xs space-y-3.5">
-                <div className="font-sans text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#0369A1] dark:text-sky-300">
+              <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-xl border border-[#0369A1]/40 bg-[#F0F7FC] dark:bg-[#16202A] p-5 sm:p-8 flex flex-col items-center justify-center text-center shadow-xs space-y-3.5">
+                <div className="font-sans text-xl sm:text-3xl font-bold tracking-[-0.02em] text-[#0369A1] dark:text-sky-300">
                   {activeCard.translation}
                 </div>
                 <p className="text-sm sm:text-base font-serif italic max-w-lg">
@@ -354,13 +354,13 @@ export function EnglishRoutePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5">
             <button
               onClick={() => {
                 setFlipped(false);
                 setCardIndex((i) => (i - 1 + filteredCards.length) % filteredCards.length);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] text-sm font-semibold cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               Anterior
@@ -368,7 +368,7 @@ export function EnglishRoutePage() {
 
             <button
               onClick={() => toggleFlashcardMastered(activeCard.id)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+              className={`col-span-2 sm:col-span-1 order-first sm:order-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                 isMastered
                   ? 'bg-[#047857] text-white'
                   : 'border border-[#047857] text-[#047857] dark:text-emerald-300 hover:bg-[#047857]/10'
@@ -383,7 +383,7 @@ export function EnglishRoutePage() {
                 setFlipped(false);
                 setCardIndex((i) => (i + 1) % filteredCards.length);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#DFD9CE] dark:border-[#2B2926] bg-white dark:bg-[#191816] text-sm font-semibold cursor-pointer"
             >
               Siguiente
               <ChevronRight className="w-4 h-4" />
